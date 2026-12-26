@@ -1,0 +1,65 @@
+/*
+ * Christmas snow (components/Snow.tsx): fixed to the window, over the canvas and the page
+ * glow, under the content. `translate` falls at an even pace and `transform` swings, so
+ * both run off the main thread.
+ */
+.snow {
+  position: fixed;
+  inset: 0;
+  z-index: -5;
+  overflow: hidden;
+  pointer-events: none;
+  color: var(--color-ink-primary);
+  opacity: 1;
+  transition: opacity 1.2s;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* White snow would not show on the light canvas. */
+:root[data-theme="light"] .snow {
+  color: color-mix(in srgb, var(--color-accent-interactive) 55%, var(--color-line-strong));
+}
+
+.snow > svg {
+  position: absolute;
+  top: -1.5rem;
+  animation:
+    snow-fall linear infinite,
+    snow-swing ease-in-out infinite alternate;
+}
+
+/* Out of focus. A gradient, since a blur filter would cost far more. */
+.snow > svg[data-soft] {
+  background: radial-gradient(closest-side, currentColor 15%, transparent);
+}
+
+@keyframes snow-fall {
+  to {
+    translate: 0 calc(100lvh + 3rem);
+  }
+}
+
+@keyframes snow-swing {
+  from {
+    transform: translateX(calc(var(--swing) * -1)) rotate(-40deg);
+  }
+  to {
+    transform: translateX(var(--swing)) rotate(40deg);
+  }
+}
+
+/* Half the flakes on a phone. */
+@media (width < 48rem) {
+  .snow > svg:nth-child(2n) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
+}

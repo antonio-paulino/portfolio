@@ -1,0 +1,91 @@
+---
+title: Exploring Compose Multiplatform Across Desktop and Android
+slug: exploring-compose-multiplatform
+date: 2026-10-14
+summary: "Sharing one `Compose` interface between an Android app and a desktop app: what works on both, and what each platform still does its own way."
+tags: [Kotlin, Compose Multiplatform, Android, Desktop]
+---
+
+Jetpack Compose changed how I think about Android UI: state goes in, UI comes out, and the framework handles the rest. Compose Multiplatform takes the same model and runs it on desktop, iOS and the web. I wanted to know how much of an Android codebase actually survives the trip to a desktop target, so I split a small project into shared and platform-specific modules and paid attention to where the seams appeared.
+
+## Project layout
+
+The structure is the standard Kotlin Multiplatform one. Everything that does not touch a platform API lives in `commonMain`:
+
+```text
+composeApp/
+├── src/commonMain/      # UI, view models, domain logic
+├── src/androidMain/     # Activity, Android-specific services
+└── src/desktopMain/     # main(), window setup, file system access
+```
+
+The Gradle side is short once the plugins are in place:
+
+```kotlin title="composeApp/build.gradle.kts"
+kotlin {
+    androidTarget()
+    jvm("desktop")
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(compose.runtime)
+            implementation(compose.foundation)
+            implementation(compose.material3)
+            implementation(libs.kotlinx.coroutines.core)
+        }
+        val desktopMain by getting {
+            dependencies {
+                implementation(compose.desktop.currentOs)
+            }
+        }
+    }
+}
+```
+
+## What carries over
+
+Composables written against `compose.foundation` and `material3` compiled for both targets without changes. State hoisting, `remember`, `LaunchedEffect` and `collectAsState` behave the same. The view model layer, written as plain classes exposing `StateFlow`, needed nothing platform-specific at all:
+
+```kotlin
+class CatalogViewModel(
+    private val repository: CatalogRepository,
+    private val scope: CoroutineScope,
+) {
+    private val _state = MutableStateFlow<CatalogState>(CatalogState.Loading)
+    val state: StateFlow<CatalogState> = _state.asStateFlow()
+
+    fun load() = scope.launch {
+        _state.value = runCatching { repository.items() }
+            .fold(CatalogState::Loaded, CatalogState::Failed)
+    }
+}
+```
+
+Keeping the view model free of `androidx.lifecycle` was a deliberate choice. It costs a few lines of scope management, but it means the class can be tested on the JVM without an emulator.
+
+## Where the platforms pull apart
+
+The differences show up at the edges, not in the layout code:
+
+- **Entry points.** Android starts from an `Activity`; desktop starts from `application { Window(...) }`. Both are thin and call the same root composable.
+- **Input.** Desktop expects keyboard shortcuts, hover states and a pointer that can right-click. Touch-first screens felt wrong with a mouse until I added `Modifier.onKeyEvent` handlers and hover feedback.
+- **Resources and files.** Reading a bundled asset or picking a file is platform work. I kept those behind small `expect`/`actual` declarations:
+
+```kotlin
+// commonMain
+expect class FileStore {
+    suspend fun read(path: String): ByteArray
+}
+
+// desktopMain
+actual class FileStore {
+    actual suspend fun read(path: String): ByteArray =
+        withContext(Dispatchers.IO) { File(path).readBytes() }
+}
+```
+
+- **Window size.** A phone layout stretched across a 27-inch monitor is not a desktop app. Branching on available width with `BoxWithConstraints` (a list-detail layout above a breakpoint, a single pane below it) did more for the desktop experience than any other change.
+
+## Takeaways
+
+Sharing the UI layer works well when the shared code is honest about what it is: layout, state and domain logic. Anything that touches the operating system belongs behind an interface, and each platform deserves its own pass on input and window behaviour. The result is not "write once, run anywhere", but it is a large, well-tested common core with thin platform shells around it. That is the part that matters.

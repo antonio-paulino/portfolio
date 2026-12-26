@@ -1,0 +1,108 @@
+/* ---------------------------------------------------------------------------
+ * Article typography (blog posts and project case studies).
+ * Imported by src/app/globals.css.
+ *
+ * No font sizes or margins for elements here: Tailwind orders utilities by the properties
+ * they set, and those put this one before `prose`, whose colours then win. Sizes are
+ * classes on ArticleBody.
+ * ------------------------------------------------------------------------ */
+@utility prose-editorial {
+  --tw-prose-body: var(--color-ink-secondary);
+  --tw-prose-headings: var(--color-ink-primary);
+  --tw-prose-lead: var(--color-ink-secondary);
+  --tw-prose-links: var(--color-accent-interactive);
+  --tw-prose-bold: var(--color-ink-primary);
+  --tw-prose-counters: var(--color-ink-secondary);
+  --tw-prose-bullets: var(--color-line);
+  --tw-prose-hr: var(--color-line);
+  --tw-prose-quotes: var(--color-ink-primary);
+  --tw-prose-quote-borders: var(--color-line);
+  --tw-prose-captions: var(--color-ink-secondary);
+  --tw-prose-code: var(--color-ink-primary);
+  --tw-prose-pre-code: var(--color-ink-primary);
+  --tw-prose-pre-bg: var(--color-surface);
+  --tw-prose-th-borders: var(--color-line);
+  --tw-prose-td-borders: var(--color-line);
+
+  /* Same palette when combined with `prose-invert`, whichever utility wins. */
+  --tw-prose-invert-body: var(--color-ink-secondary);
+  --tw-prose-invert-headings: var(--color-ink-primary);
+  --tw-prose-invert-lead: var(--color-ink-secondary);
+  --tw-prose-invert-links: var(--color-accent-interactive);
+  --tw-prose-invert-bold: var(--color-ink-primary);
+  --tw-prose-invert-counters: var(--color-ink-secondary);
+  --tw-prose-invert-bullets: var(--color-line);
+  --tw-prose-invert-hr: var(--color-line);
+  --tw-prose-invert-quotes: var(--color-ink-primary);
+  --tw-prose-invert-quote-borders: var(--color-line);
+  --tw-prose-invert-captions: var(--color-ink-secondary);
+  --tw-prose-invert-code: var(--color-ink-primary);
+  --tw-prose-invert-pre-code: var(--color-ink-primary);
+  --tw-prose-invert-pre-bg: var(--color-surface);
+  --tw-prose-invert-th-borders: var(--color-line);
+  --tw-prose-invert-td-borders: var(--color-line);
+
+  line-height: 1.75;
+
+  /* The column is 46rem; running text keeps a readable measure, flush with its left edge. */
+  & :where(p, ul, ol, blockquote, h2, h3, h4) {
+    max-width: 65ch;
+  }
+
+  & :where(h2, h3) {
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  & :where(a) {
+    text-decoration: none;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-accent-interactive) 40%, transparent);
+    transition: border-color 150ms;
+  }
+
+  & :where(a):hover {
+    border-bottom-color: var(--color-accent-interactive);
+  }
+
+  /* Appended `#` heading anchors (rehype-autolink-headings): visible on hover / focus. */
+  & :where(h2, h3) .heading-anchor {
+    margin-left: 0.4em;
+    border-bottom: 0;
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 0.8em;
+    color: var(--color-accent-interactive);
+    opacity: 0;
+    transition: opacity 150ms;
+  }
+
+  & :where(h2, h3):hover .heading-anchor,
+  & .heading-anchor:focus-visible {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    & :where(h2, h3) .heading-anchor {
+      opacity: 0.5;
+    }
+  }
+
+  & :where(li)::marker {
+    color: var(--color-ink-secondary);
+  }
+
+  /* Inline code */
+  & :where(:not(pre) > code) {
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    font-weight: 400;
+    background-color: var(--color-surface);
+    padding: 0.15em 0.4em;
+    border-radius: 4px;
+  }
+
+  & :where(:not(pre) > code)::before,
+  & :where(:not(pre) > code)::after {
+    content: none;
+  }
+}

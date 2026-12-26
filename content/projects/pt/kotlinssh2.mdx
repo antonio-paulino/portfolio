@@ -1,0 +1,44 @@
+---
+title: kotlinssh2
+slug: kotlinssh2
+order: 3
+tagline: Biblioteca SSH para Kotlin
+summary: "Biblioteca SSH para `Kotlin`, com uma API baseada em **coroutines** e `Flow`. Suporta terminais interativos, comandos com output em streaming e autenticação por palavra-passe ou chave. Em desenvolvimento."
+tags: [Kotlin, Coroutines, Flow, SSH]
+repoUrl: https://github.com/antonio-paulino/sshClientCore
+---
+
+O kotlinssh2 é uma biblioteca para ligar aplicações Kotlin a outras máquinas por SSH. A API usa funções de suspensão e flows, por isso não bloqueia quem a chama, e o output chega à medida que é produzido.
+
+Destina-se a emuladores de terminal e ferramentas de automação. O repositório e o pacote chamam-se `sshClientCore`.
+
+## O que faz
+
+- **Terminal interativo.** Um pseudo-terminal (PTY) completo, com streams de bytes ANSI em bruto, redimensionamento da janela e teclas de controlo (Ctrl+C, Tab, setas).
+- **Comandos em streaming.** O output de um comando é um `Flow<CommandChunk>` que separa `stdout`, `stderr` e o código de saída.
+- **Autenticação.** Com palavra-passe ou chave privada.
+- **Verificação da chave do servidor.** Contra fingerprints aceites ou um ficheiro `known_hosts`, ou desligada para testes.
+- **Ligação.** O timeout da ligação e o intervalo de keep-alive fazem parte da configuração, e a sessão expõe o seu estado como um `StateFlow`.
+
+```kotlin title="Abrir uma shell"
+val session = client.connect(config)
+val terminal = session.openShell()
+
+terminal.output
+    .onEach { bytes -> print(String(bytes)) }
+    .launchIn(scope)
+
+terminal.send("ls -la\n")
+```
+
+## Desenho
+
+A biblioteca envolve dois motores existentes, o **SSHJ** e o **mwiede/jsch**, atrás de uma única API; o motor escolhe-se na configuração. Também esconde o I/O bloqueante do Java, o que lhe permite encaixar em padrões como MVVM ou MVI, em Android, no desktop ou num backend.
+
+O código da biblioteca e os exemplos vivem em source sets separados. Um terminal interativo para desktop mostra a API em uso sem passar a ser uma dependência de quem a usa. A biblioteca é publicada através do JitPack, com um jar `uber` opcional que inclui as dependências de execução.
+
+O repositório documenta a API, casos de uso, a integração com Android e as decisões de desenho.
+
+## Estado
+
+Em desenvolvimento. A versão atual é a 0.0.2.

@@ -1,0 +1,35 @@
+---
+title: yamlify
+slug: yamlify
+order: 6
+tagline: Parser de YAML para a JVM
+summary: "Parser de YAML para a JVM, desenvolvido em `Kotlin`. Cria objetos a partir de texto YAML de duas formas: com a **API de Reflection** e com **bytecode gerado em tempo de execução**."
+tags: [Kotlin, JVM, Reflection, Cojen Maker, JMH]
+repoUrl: https://github.com/antonio-paulino/yamlify
+---
+
+O yamlify transforma texto YAML em instâncias das classes de quem o usa. Foi um projeto de grupo no ISEL, em três fases: um parser baseado em reflection, outro que gera bytecode e a leitura lazy em ambos.
+
+Suporta um subconjunto do [YAML 1.2.2](https://yaml.org/spec/1.2.2): sem blocos de texto, dobragem de linhas nem flow styles, e os objetos só são criados através dos construtores.
+
+## Reflection
+
+O primeiro parser, `YamlParserReflect`, lê o construtor de uma classe em tempo de execução e chama-o com os valores lidos. Duas anotações estendem-no:
+
+- `@YamlArg` liga uma chave YAML a um parâmetro com outro nome, como `city of birth` a `from`.
+- `@YamlConvert` acrescenta um conversor para qualquer tipo, como ler `birth: 2004-05-26` como um `LocalDate`.
+
+## Código gerado
+
+O segundo parser, `YamlParserCojen`, comporta-se da mesma forma mas já não instancia por reflection. Para cada classe de domínio gera, em tempo de execução, uma classe de parser dedicada com o **Cojen Maker**, e criar um objeto passa a ser uma chamada direta ao construtor. A reflection continua a ser usada, mas só para ler metadados.
+
+Os dois foram medidos com o **JMH** contra uma base: um parser escrito à mão para uma só classe. Nos [nossos resultados](https://github.com/antonio-paulino/yamlify/blob/main/benchmark-results.md), o código gerado chegou a cerca de 98% do débito da base, e a reflection ficou entre 75% e 84%.
+
+## Lazy e eager
+
+A última fase acrescentou streaming:
+
+- `parseSequence` lê uma lista YAML de raiz como uma `Sequence` lazy, que só produz cada elemento quando é consumido.
+- `parseFolderEager` e `parseFolderLazy` leem todos os ficheiros `.yaml` de uma pasta, como lista ou como sequência lazy.
+
+Os testes mostram a diferença na prática: alterar um ficheiro durante a iteração é visível na versão lazy e não na eager.

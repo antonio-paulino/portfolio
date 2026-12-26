@@ -1,0 +1,36 @@
+---
+title: Portefólio
+slug: portfolio
+order: 7
+tagline: Este site
+summary: "Portefólio pessoal e blog, em português e inglês. Desenvolvido em `TypeScript` com **Next.js** e **Tailwind CSS**, com o conteúdo em ficheiros MDX e YAML."
+tags: [Next.js, TypeScript, Tailwind CSS, MDX, Velite]
+---
+
+Este site. Os projetos, os artigos, o CV e as viagens são ficheiros no repositório, verificados no build e transformados em páginas estáticas em português e inglês.
+
+## Conteúdo como código
+
+O Velite lê o MDX e o YAML de `content/` e valida cada ficheiro com um schema Zod. Um campo em falta, um slug repetido, uma tradução sem original em inglês ou uma viagem a um sítio desconhecido param o build em vez de chegarem à página.
+
+As imagens são medidas durante o build, por isso cada uma tem largura, altura e uma versão desfocada provisória, e nada salta enquanto carrega.
+
+## Duas línguas
+
+Cada página vive em `/en` ou `/pt`, e alguns endereços são traduzidos, como `/pt/projetos`. Um pequeno proxy envia quem chega sem língua para a sua, a partir de um cookie ou do `Accept-Language` do browser.
+
+Os artigos e os projetos são traduzidos um a um. Uma página ainda sem tradução mostra a versão inglesa e avisa disso.
+
+## Pré-renderizado
+
+O App Router com Cache Components pré-renderiza todas as páginas, os cards de OpenGraph e um feed RSS por língua.
+
+O tema (Sistema, Claro ou Escuro) é aplicado por um pequeno script inline antes da primeira pintura, por isso não há clarão, e nada sobre ele é lido no servidor.
+
+## Detalhes
+
+- Um menu de comandos ⌘K para páginas, projetos, artigos, língua e tema.
+- Código realçado no build com Shiki nos dois temas, e diagramas Mermaid carregados só quando aparecem no ecrã.
+- Um mapa de viagens com MapLibre e tiles do OpenFreeMap, descarregados só depois de um clique.
+- Páginas vistas e Core Web Vitals das visitas reais, com o Vercel Web Analytics e o Speed Insights, sem cookies.
+- Uma Content Security Policy que bloqueia scripts e pedidos a qualquer origem fora da lista, e um smoke test no CI que pede todas as rotas nas duas línguas depois de cada build.

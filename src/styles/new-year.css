@@ -1,0 +1,106 @@
+/*
+ * New Year (components/new-year). Each firework is one SVG centred on its burst: a short
+ * dash climbs the trail, then one runs out along every spark while the whole thing sinks
+ * and fades. `--at` is when it goes up.
+ */
+.fireworks {
+  position: fixed;
+  inset: 0;
+  z-index: -5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fireworks > svg {
+  --open: 1.6s;
+  position: absolute;
+  top: var(--phone-top);
+  width: max(var(--size), 5rem);
+  aspect-ratio: 1;
+  overflow: visible;
+  translate: -50% -50%;
+  fill: none;
+  stroke: var(--color-ink-primary);
+  stroke-width: 1.25;
+  stroke-linecap: round;
+  animation: firework-sink calc(var(--open) + 0.1s) ease-in calc(var(--at) + 0.75s) both;
+}
+
+.fireworks > svg[data-kind="small"] {
+  --open: 1.1s;
+}
+
+.fireworks > svg[data-kind="willow"] {
+  --open: 3s;
+}
+
+@media (width >= 48rem) {
+  .fireworks > svg {
+    top: var(--top);
+  }
+}
+
+.fireworks path {
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+}
+
+.firework-trail {
+  stroke-dasharray: 0.12 2;
+  animation: firework-run 0.8s var(--ease-smooth) var(--at);
+}
+
+.firework-spark {
+  stroke-dasharray: 0.45 2;
+  animation: firework-run var(--open) var(--ease-smooth) calc(var(--at) + 0.7s);
+}
+
+/* Longer trains, still falling as they fade. */
+[data-kind="willow"] > .firework-spark {
+  stroke-dasharray: 0.6 2;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+}
+
+/* The longest ones (the trail is the first child). */
+.firework-spark:nth-child(4n + 2) {
+  stroke: var(--color-accent-interactive);
+}
+
+@keyframes firework-run {
+  from {
+    stroke-dashoffset: 0.1;
+    opacity: 0.9;
+  }
+  to {
+    stroke-dashoffset: -0.7;
+    opacity: 0.9;
+  }
+}
+
+@keyframes firework-sink {
+  40% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(6%);
+    opacity: 0;
+  }
+}
+
+.new-year-countdown {
+  transition: opacity 0.8s;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fireworks {
+    display: none;
+  }
+
+  .new-year-countdown {
+    transition: none;
+  }
+}

@@ -1,0 +1,36 @@
+---
+title: Portfolio
+slug: portfolio
+order: 7
+tagline: This site
+summary: "Personal portfolio and blog, in English and Portuguese. Developed in `TypeScript` with **Next.js** and **Tailwind CSS**, with the content in MDX and YAML files."
+tags: [Next.js, TypeScript, Tailwind CSS, MDX, Velite]
+---
+
+This site. Projects, posts, the CV and the trips are files in the repository, checked at build time and turned into static pages in English and Portuguese.
+
+## Content as code
+
+Velite reads the MDX and YAML in `content/` and validates every file against a Zod schema. A missing field, a duplicate slug, a translation without an English original or a trip to an unknown place stops the build instead of reaching the page.
+
+Images are measured during the build, so each one gets its width, height and a blurred placeholder, and nothing shifts while it loads.
+
+## Two languages
+
+Every page lives under `/en` or `/pt`, and some addresses are translated, such as `/pt/projetos`. A small proxy sends visitors without a language to theirs, from a cookie or the browser's `Accept-Language`.
+
+Posts and projects are translated one at a time. A page with no translation yet falls back to English and says so.
+
+## Prerendered
+
+The App Router with Cache Components prerenders every page, along with the OpenGraph cards and one RSS feed per language.
+
+The theme (System, Light or Dark) is applied by a small inline script before the first paint, so there is no flash, and nothing about it is read on the server.
+
+## Details
+
+- A ⌘K command menu for pages, projects, posts, the language and the theme.
+- Code highlighted at build time with Shiki in both themes, and Mermaid diagrams loaded only when they come into view.
+- A travel map built with MapLibre and OpenFreeMap tiles, downloaded only after a click.
+- Page views and Core Web Vitals from real visits, with Vercel Web Analytics and Speed Insights, without cookies.
+- A Content Security Policy that blocks scripts and requests to any origin not on its list, and a smoke test in CI that requests every route in both languages after each build.

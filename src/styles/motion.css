@@ -1,0 +1,215 @@
+/*
+ * Motion in CSS. Entrances leave only a class behind (no leftover inline `style`), every
+ * curve is `--ease-smooth` (globals.css), and reduced motion skips all of it (end of file).
+ */
+
+/* Page transition (`app/[lang]/template.tsx`), only on client navigations. */
+.page-enter {
+  animation: page-enter 0.32s var(--ease-smooth);
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+
+/*
+ * Section entrance (`motion/FadeIn`): hidden until it scrolls into view, then eased in.
+ * Only when scripts run, so the content is never stuck invisible without JavaScript.
+ */
+@media (scripting: enabled) {
+  .fade-in {
+    transition:
+      opacity 0.5s var(--ease-smooth),
+      translate 0.5s var(--ease-smooth);
+  }
+
+  .fade-in:not([data-shown]) {
+    opacity: 0;
+    translate: 0 10px;
+  }
+
+  /* Items revealed in the same frame (a list entering together) follow each other by 40ms. */
+  .fade-in[data-stagger="1"] { transition-delay: 40ms; }
+  .fade-in[data-stagger="2"] { transition-delay: 80ms; }
+  .fade-in[data-stagger="3"] { transition-delay: 120ms; }
+  .fade-in[data-stagger="4"] { transition-delay: 160ms; }
+}
+
+/*
+ * Overlays in the top layer. `.overlay` (the ⌘K palette and the lightbox, modal
+ * <dialog>s) eases in from `@starting-style` and back out on close, its backdrop fading
+ * with it; their components keep the content mounted for `OVERLAY_EXIT_MS` (lib/motion.ts).
+ * `.overlay-rise` (the mobile menu popover) rises from the dock and eases back out.
+ * `display` / `overlay` transition discretely, so a closing overlay stays painted until
+ * the fade ends.
+ */
+.overlay {
+  transition:
+    opacity 0.22s var(--ease-smooth),
+    scale 0.22s var(--ease-smooth),
+    overlay 0.22s allow-discrete,
+    display 0.22s allow-discrete;
+}
+
+.overlay:not([open]) {
+  opacity: 0;
+  scale: 0.98;
+}
+
+.overlay::backdrop {
+  transition:
+    opacity 0.22s var(--ease-smooth),
+    overlay 0.22s allow-discrete,
+    display 0.22s allow-discrete;
+}
+
+.overlay:not([open])::backdrop {
+  opacity: 0;
+}
+
+@starting-style {
+  .overlay[open] {
+    opacity: 0;
+    scale: 0.98;
+  }
+
+  .overlay[open]::backdrop {
+    opacity: 0;
+  }
+}
+
+.overlay-rise {
+  transform-origin: bottom center;
+  transition:
+    opacity 0.22s var(--ease-smooth),
+    scale 0.22s var(--ease-smooth),
+    translate 0.22s var(--ease-smooth),
+    overlay 0.22s allow-discrete,
+    display 0.22s allow-discrete;
+}
+
+.overlay-rise:not(:popover-open) {
+  opacity: 0;
+  scale: 0.98;
+  translate: 0 8px;
+}
+
+@starting-style {
+  .overlay-rise:popover-open {
+    opacity: 0;
+    scale: 0.98;
+    translate: 0 8px;
+  }
+}
+
+/*
+ * Press feedback on buttons and pills: a small scale-down while pressed. The transition
+ * list replaces the element's own `transition-*` utility, so colours keep easing too, and
+ * `opacity` for the buttons that only appear on hover.
+ */
+.press {
+  transition-property: color, background-color, border-color, opacity, scale;
+  transition-duration: var(--default-transition-duration);
+  transition-timing-function: var(--ease-smooth);
+}
+
+.press:active {
+  scale: 0.96;
+}
+
+/*
+ * Theme switch (`setPreference`, View Transitions API): the whole page cross-fades. The page
+ * ignores clicks while it runs, so it is short; the group has its own 250ms by default.
+ */
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 150ms;
+  animation-timing-function: var(--ease-smooth);
+}
+
+/*
+ * Project drawings (`diagrams/SketchMotion`): the blue path draws itself, then what it carries
+ * appears along it (each part has its own delay, `sketch-parts.ts`). `data-wait` hides the
+ * blue parts on touch screens until the drawing is in view. `data-intro` (a project's page)
+ * plays from the first paint; on touch screens it is held until the drawing is in view.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .sketch[data-wait] :is(.sketch-wire, .sketch-part, .sketch-bar) {
+    opacity: 0;
+  }
+
+  .sketch:is([data-play], [data-intro]) .sketch-wire {
+    stroke-dasharray: 1;
+    animation: sketch-wire 0.56s var(--ease-smooth) backwards;
+  }
+
+  .sketch:is([data-play], [data-intro]) .sketch-part {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sketch-part 0.3s var(--ease-smooth) backwards;
+  }
+
+  .sketch:is([data-play], [data-intro]) .sketch-bar {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sketch-bar 0.4s var(--ease-smooth) backwards;
+  }
+
+  @media (hover: none) and (scripting: enabled) {
+    .sketch[data-intro] :is(.sketch-wire, .sketch-part, .sketch-bar) {
+      animation-play-state: paused;
+    }
+  }
+}
+
+@keyframes sketch-wire {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes sketch-part {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+
+@keyframes sketch-bar {
+  from {
+    scale: 1 0.3;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-enter {
+    animation: none;
+  }
+
+  .fade-in,
+  .fade-in:not([data-shown]) {
+    opacity: 1;
+    translate: none;
+    transition: none;
+  }
+
+  .overlay,
+  .overlay::backdrop,
+  .overlay-rise {
+    transition: none;
+  }
+
+  .press:active {
+    scale: none;
+  }
+
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}

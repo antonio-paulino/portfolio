@@ -1,0 +1,134 @@
+# Every place you have travelled to (a city, a town, a spot), written once; trips.yaml
+# refers to it by `id`. Validated by the `places` schema in velite.config.ts: a duplicate
+# id, or a trip pointing at an id that is not here, fails the build.
+# A place with at least one logged trip is a filled dot on the map; one without, a ring.
+# `lat` / `lon` are decimal degrees (copy them from any map: right-click → coordinates).
+# `name` is one name, or one per language: `{ en: Munich, pt: Munique }`.
+# `country` is the two-letter ISO code (PT, ES, BG…); the page writes its name.
+#
+# - id: sofia
+#   name: Sofia
+#   country: BG
+#   lat: 42.70   # example: copy the real coordinates from a map
+#   lon: 23.32
+
+- id: palermo
+  name: Palermo
+  country: IT
+  lat: 38.1112   # OpenStreetMap (Nominatim), city centre
+  lon: 13.3524
+- id: barcelona
+  name: Barcelona
+  country: ES
+  lat: 41.3851   # OpenStreetMap (Nominatim), city centre
+  lon: 2.1734
+- id: zaragoza
+  name: { en: Zaragoza, pt: Saragoça }
+  country: ES
+  lat: 41.6488   # OpenStreetMap (Nominatim), city centre
+  lon: -0.8891
+- id: madrid
+  name: Madrid
+  country: ES
+  lat: 40.4168   # OpenStreetMap (Nominatim), city centre
+  lon: -3.7038
+- id: toledo
+  name: Toledo
+  country: ES
+  lat: 39.8628   # OpenStreetMap (Nominatim), city centre
+  lon: -4.0273
+- id: roma
+  name: { en: Rome, pt: Roma }
+  country: IT
+  lat: 41.9028   # OpenStreetMap (Nominatim), city centre
+  lon: 12.4964
+- id: florence
+  name: { en: Florence, pt: Florença }
+  country: IT
+  lat: 43.7696   # OpenStreetMap (Nominatim), city centre
+  lon: 11.2558
+- id: vatican-city
+  name: { en: Vatican City, pt: Cidade do Vaticano }
+  country: VA
+  lat: 41.9029   # OpenStreetMap (Nominatim), city centre
+  lon: 12.4534
+- id: paris
+  name: Paris
+  country: FR
+  lat: 48.8566   # OpenStreetMap (Nominatim), city centre
+  lon: 2.3522
+- id: strasbourg
+  name: { en: Strasbourg, pt: Estrasburgo }
+  country: FR
+  lat: 48.5734   # OpenStreetMap (Nominatim), city centre
+  lon: 7.7521
+- id: munich
+  name: { en: Munich, pt: Munique }
+  country: DE
+  lat: 48.1351   # OpenStreetMap (Nominatim), city centre
+  lon: 11.5820
+- id: prague
+  name: { en: Prague, pt: Praga }
+  country: CZ
+  lat: 50.0755   # OpenStreetMap (Nominatim), city centre
+  lon: 14.4378
+- id: vienna
+  name: { en: Vienna, pt: Viena }
+  country: AT
+  lat: 48.2082   # OpenStreetMap (Nominatim), city centre
+  lon: 16.3738
+- id: budapest
+  name: { en: Budapest, pt: Budapeste }
+  country: HU
+  lat: 47.4979   # OpenStreetMap (Nominatim), city centre
+  lon: 19.0402
+- id: split
+  name: Split
+  country: HR
+  lat: 43.5081   # OpenStreetMap (Nominatim), city centre
+  lon: 16.4402
+- id: frankfurt
+  name: Frankfurt
+  country: DE
+  lat: 50.1109   # OpenStreetMap (Nominatim), city centre
+  lon: 8.6821
+- id: sofia
+  name: { en: Sofia, pt: Sófia }
+  country: BG
+  lat: 42.6977   # OpenStreetMap (Nominatim), city centre
+  lon: 23.3219
+- id: plovdiv
+  name: Plovdiv
+  country: BG
+  lat: 42.1354   # OpenStreetMap (Nominatim), city
+  lon: 24.7453
+- id: burgas
+  name: Burgas
+  country: BG
+  lat: 42.5048   # OpenStreetMap (Nominatim), city
+  lon: 27.4626
+- id: rila-monastery
+  name: { en: Rila Monastery, pt: Mosteiro de Rila }
+  country: BG
+  lat: 42.1333   # OpenStreetMap (Nominatim), monastery
+  lon: 23.3500
+- id: murcia
+  name: { en: Murcia, pt: Múrcia }
+  country: ES
+  lat: 37.9922   # OpenStreetMap (Nominatim), city
+  lon: -1.1307
+- id: sevilla
+  name: { en: Seville, pt: Sevilha }
+  country: ES
+  lat: 37.3886   # OpenStreetMap (Nominatim), city
+  lon: -5.9823
+- id: dublin
+  name: Dublin
+  country: IE
+  lat: 53.3494   # OpenStreetMap (Nominatim), city
+  lon: -6.2606
+- id: london
+  name: { en: London, pt: Londres }
+  country: GB
+  lat: 51.5074   # OpenStreetMap (Nominatim), city
+  lon: -0.1278

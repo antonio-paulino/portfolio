@@ -1,0 +1,85 @@
+---
+title: Execução distribuída de código com gRPC, Redis e Docker
+slug: distributed-workers-grpc-docker
+date: 2026-11-20
+updated: 2026-12-22
+summary: "Como o CodeRunner executa programas Python submetidos pelos utilizadores: vários servidores `gRPC` a dividir o trabalho, o estado no `Redis` e um contentor `Docker` por programa."
+tags: [Java, gRPC, Redis, Docker, Sistemas Distribuídos]
+---
+
+Uma plataforma de ensino de programação tem de correr código escrito por outras pessoas. Esse código não é de confiança, pode nunca terminar e chega de muita gente ao mesmo tempo.
+
+O [CodeRunner](/projects/coderunner) foi um trabalho de grupo para a unidade curricular de Computação Distribuída, do mestrado. Reparte os clientes por vários servidores e corre cada programa no seu próprio contentor. Este artigo explica as decisões por trás disso: por onde passa um pedido, onde fica o resultado e o que impede um programa de prejudicar os outros.
+
+## Três partes
+
+- O **ManagerServer** tem o único endereço fixo. Guarda a lista de servidores e dá um deles a cada cliente.
+- Um **RunServer** recebe programas, corre-os e guarda o output. Há vários, em máquinas virtuais diferentes.
+- O **Redis** guarda o estado de todos os pedidos, onde todos os RunServers o podem ler.
+
+Um RunServer novo só precisa de saber o endereço do ManagerServer. Regista-se com o seu IP e porto, recebe em troca o endereço do Redis e, a partir daí, é um dos servidores que podem ser dados aos clientes.
+
+## A vida de um pedido
+
+```mermaid
+sequenceDiagram
+    participant C as Cliente
+    participant M as ManagerServer
+    participant R as RunServer
+    participant S as Redis
+    participant D as contentor
+    C->>M: obter servidor
+    M-->>C: endereço do RunServer
+    C->>R: submeter programa e input
+    R->>S: pedido pendente
+    R-->>C: identificador
+    R->>D: lançar
+    D-->>R: terminou
+    R->>S: estado final e endereço do servidor
+    R->>D: remover
+```
+
+A submissão devolve um identificador antes de o programa ter corrido. Assim, o cliente não fica preso à espera de código que pode demorar dez segundos ou falhar. Pede o resultado mais tarde, com esse identificador.
+
+## Os contratos
+
+Há três contratos gRPC, um para cada par que comunica: ManagerServer e RunServer, ManagerServer e cliente, RunServer e cliente. Um cliente nunca vê como os servidores se registam, por isso essa parte pode mudar sem ele dar por nada.
+
+O contrato de execução usa streaming nos dois sentidos, em chamadas separadas. O programa segue do cliente para o servidor em blocos de bytes, e o output volta da mesma forma. Nenhum dos dois tem de caber numa só mensagem.
+
+## O estado no Redis, o output no servidor
+
+O Redis guarda o estado de um pedido e o endereço do servidor que o correu. Não guarda o que o programa escreveu: isso fica em ficheiros no RunServer.
+
+Assim o Redis mantém-se pequeno, mas surge o problema mais interessante do projeto: encontrar o output. O cliente pode voltar ligado a outro RunServer, ou ter sido reiniciado e só conhecer o identificador, enquanto os ficheiros estão noutra máquina. É para isso que serve o endereço guardado no Redis: com o identificador chega-se ao estado, e com o estado ao servidor que tem os ficheiros.
+
+Para os ficheiros não se acumularem, cada resultado é apagado quando já não é preciso.
+
+## Isolamento com Docker
+
+O RunServer controla o Docker a partir do Java, com a biblioteca **docker-java**. Cada contentor parte da imagem `python:3.12-slim`, com alguns limites:
+
+| Limite | Valor | O que impede |
+| --- | --- | --- |
+| Rede | nenhuma | Ligações para o exterior |
+| Memória | 256 MB, sem swap adicional | Um programa que não para de alocar |
+| CPU | limitado por contentor | Um programa que atrasa os outros |
+| Tempo | 10 segundos | Ciclos infinitos |
+| Utilizador | sem privilégios | Correr como root dentro do contentor |
+
+A pasta do pedido é montada no contentor. É de lá que o programa lê o input, e é lá que ficam o output, os erros e o código de saída. Esse código decide o estado final: `0` é sucesso, `124` é timeout e qualquer outro valor é erro.
+
+O contentor é removido em todos os casos, mesmo quando algo corre mal pelo caminho.
+
+## Um limite de contentores
+
+Limitar cada contentor não chega se um servidor puder lançar quantos quiser. Cada RunServer corre um máximo fixo ao mesmo tempo, e os pedidos a mais esperam numa fila.
+
+Para o cliente, nada muda. Já tem o seu identificador, e o pedido continua pendente até haver uma vaga. Se chegarem muitas submissões de uma vez, os resultados demoram mais, mas a máquina aguenta.
+
+## Compromissos
+
+- **Um contentor por pedido.** É a forma mais simples de garantir que um programa não deixa nada para o seguinte, mas cada execução paga o custo de o arrancar.
+- **Os contentores não são uma sandbox perfeita.** Partilham o kernel do anfitrião. Para código hostil, um runtime como o gVisor acrescentaria outra barreira.
+- **O output vive num só sítio.** Se um RunServer desaparecer, desaparecem os resultados que ainda não entregou. O projeto assume que os servidores não falham. Para lidar com falhas, o output teria de estar em armazenamento partilhado.
+- **Um só ManagerServer.** Um único endereço fixo simplifica tudo, mas se o ManagerServer parar, os clientes novos ficam sem quem lhes indique um servidor.

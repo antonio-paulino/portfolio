@@ -1,0 +1,94 @@
+/* ---------------------------------------------------------------------------
+ * Code blocks (rehype-pretty-code + Shiki) and diagram motion.
+ * Imported by src/app/globals.css.
+ * ------------------------------------------------------------------------ */
+figure[data-rehype-pretty-code-figure] {
+  margin: 2em 0;
+  border: 1px solid var(--color-line);
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: var(--color-surface);
+}
+
+[data-rehype-pretty-code-title] {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-ink-secondary);
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+figure[data-rehype-pretty-code-figure] pre {
+  margin: 0;
+  padding: 1rem 0;
+  border-radius: 0;
+  background-color: var(--color-surface);
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.7;
+}
+
+figure[data-rehype-pretty-code-figure] code {
+  font-family: var(--font-mono);
+  display: grid;
+  min-width: 100%;
+}
+
+figure[data-rehype-pretty-code-figure] [data-line] {
+  padding: 0 1rem;
+}
+
+/* Keep the first line clear of the copy button. */
+figure[data-rehype-pretty-code-figure] [data-line]:first-child {
+  padding-right: 3rem;
+}
+
+/*
+ * Shiki writes both palettes on every token (`--shiki-dark`, `--shiki-light`, from
+ * github-dark-default / github-light-default); the theme on <html> picks one.
+ */
+[data-rehype-pretty-code-figure] span[style*="--shiki"],
+code[data-theme] span[style*="--shiki"] {
+  color: var(--shiki-dark);
+}
+
+:root[data-theme="light"] [data-rehype-pretty-code-figure] span[style*="--shiki"],
+:root[data-theme="light"] code[data-theme] span[style*="--shiki"] {
+  color: var(--shiki-light);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) [data-rehype-pretty-code-figure] span[style*="--shiki"],
+  :root:not([data-theme]) code[data-theme] span[style*="--shiki"] {
+    color: var(--shiki-light);
+  }
+}
+
+figure[data-rehype-pretty-code-figure] [data-highlighted-line] {
+  background-color: color-mix(in srgb, var(--color-accent-primary) 22%, transparent);
+  box-shadow: inset 2px 0 0 var(--color-accent-interactive);
+}
+
+figure[data-rehype-pretty-code-figure] [data-highlighted-chars] {
+  background-color: color-mix(in srgb, var(--color-accent-primary) 35%, transparent);
+  border-radius: 3px;
+  padding: 0.1em 0.2em;
+}
+
+/* CodeRunner diagram — subtle flow along the highlighted edges. */
+@keyframes flow {
+  to {
+    stroke-dashoffset: -16;
+  }
+}
+
+.diagram-flow {
+  stroke-dasharray: 4 4;
+  animation: flow 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diagram-flow {
+    animation: none;
+  }
+}

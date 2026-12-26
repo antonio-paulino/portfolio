@@ -1,0 +1,36 @@
+---
+title: DBotKT
+slug: dbotkt
+order: 4
+tagline: Music bot for Discord
+summary: "Discord music bot developed in `Kotlin` with **JDA** and **Lavaplayer**. It plays from YouTube and Spotify, with a queue, an equalizer and lyrics, and runs in **Docker**."
+tags: [Kotlin, JDA, Lavaplayer, Docker]
+repoUrl: https://github.com/antonio-paulino/DBotKt
+---
+
+DBotKT plays music in Discord voice channels. A single process can serve several servers at once, each with its own queue and settings.
+
+## Audio
+
+- Output is 48 kHz Opus with high-quality resampling, sent through native voice transport (**udpqueue** and **jdave**, which includes Discord's end-to-end encrypted voice).
+- An equalizer with presets (bass boost, rock, jazz, …) runs on Lavaplayer's native 15-band PCM equalizer. The flat preset adds no CPU cost.
+
+## Sources
+
+- YouTube through **youtube-source**, with an optional **yt-dlp** backend: when it is enabled it becomes the primary source, and the native one becomes the fallback.
+- Spotify tracks and playlists through **LavaSrc**, mirrored to a playable source.
+- Lyrics from **LRCLIB**, with a menu to pick the exact version, synced or plain.
+
+## In the server
+
+- One interactive player message, with buttons for pause, skip, queue, volume, shuffle, loop and lyrics.
+- Only users in the bot's voice channel can change playback; members with *Manage Server* can control it from elsewhere.
+- Each server's prefix, volume and equalizer are saved to disk and restored on restart.
+- A cooldown per user and command throttles spam.
+- The bot leaves when the channel empties, or after five idle minutes.
+
+## Running it
+
+The bot ships as a Docker image, published on Docker Hub for `amd64` and `arm64`. A small HTTP endpoint, `GET /health`, returns `200` while the Discord gateway is connected and `503` otherwise. The image's `HEALTHCHECK` uses it, so an orchestrator can notice an unhealthy bot. Detailed statistics stay behind admin-only commands, and shutdown is graceful.
+
+The test suite mixes deterministic unit tests with integration tests against the live LRCLIB API. Those retry and are skipped when there is no network, so the build stays green offline. Code style is enforced with ktlint.

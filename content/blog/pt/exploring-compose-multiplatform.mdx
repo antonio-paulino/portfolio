@@ -1,0 +1,91 @@
+---
+title: Explorar o Compose Multiplatform entre desktop e Android
+slug: exploring-compose-multiplatform
+date: 2026-10-14
+summary: "Partilhar uma interface em `Compose` entre uma aplicação Android e uma de desktop: o que funciona nas duas e o que cada plataforma ainda faz à sua maneira."
+tags: [Kotlin, Compose Multiplatform, Android, Desktop]
+---
+
+O Jetpack Compose mudou a forma como penso em UI no Android: o estado entra, a UI sai, e o framework trata do resto. O Compose Multiplatform pega no mesmo modelo e corre-o em desktop, iOS e na web. Queria saber quanto de uma base de código Android sobrevive de facto à viagem para um alvo desktop, por isso dividi um projeto pequeno em módulos partilhados e módulos específicos de cada plataforma, e fui atento aos sítios onde apareciam as costuras.
+
+## Estrutura do projeto
+
+A estrutura é a habitual de Kotlin Multiplatform. Tudo o que não toca numa API da plataforma vive em `commonMain`:
+
+```text
+composeApp/
+├── src/commonMain/      # UI, view models, lógica de domínio
+├── src/androidMain/     # Activity, serviços específicos do Android
+└── src/desktopMain/     # main(), configuração da janela, acesso ao sistema de ficheiros
+```
+
+Do lado do Gradle é curto, depois de os plugins estarem configurados:
+
+```kotlin title="composeApp/build.gradle.kts"
+kotlin {
+    androidTarget()
+    jvm("desktop")
+
+    sourceSets {
+        commonMain.dependencies {
+            implementation(compose.runtime)
+            implementation(compose.foundation)
+            implementation(compose.material3)
+            implementation(libs.kotlinx.coroutines.core)
+        }
+        val desktopMain by getting {
+            dependencies {
+                implementation(compose.desktop.currentOs)
+            }
+        }
+    }
+}
+```
+
+## O que passa sem esforço
+
+Os composables escritos sobre `compose.foundation` e `material3` compilaram para os dois alvos sem alterações. O state hoisting, `remember`, `LaunchedEffect` e `collectAsState` comportam-se da mesma forma. A camada de view models, escrita como classes simples que expõem `StateFlow`, não precisou de nada específico da plataforma:
+
+```kotlin
+class CatalogViewModel(
+    private val repository: CatalogRepository,
+    private val scope: CoroutineScope,
+) {
+    private val _state = MutableStateFlow<CatalogState>(CatalogState.Loading)
+    val state: StateFlow<CatalogState> = _state.asStateFlow()
+
+    fun load() = scope.launch {
+        _state.value = runCatching { repository.items() }
+            .fold(CatalogState::Loaded, CatalogState::Failed)
+    }
+}
+```
+
+Manter o view model livre de `androidx.lifecycle` foi uma escolha deliberada. Custa umas linhas de gestão do scope, mas significa que a classe pode ser testada na JVM sem emulador.
+
+## Onde as plataformas se afastam
+
+As diferenças aparecem nas margens, não no código de layout:
+
+- **Pontos de entrada.** O Android arranca a partir de uma `Activity`; o desktop arranca com `application { Window(...) }`. Ambos são finos e chamam o mesmo composable de raiz.
+- **Input.** O desktop espera atalhos de teclado, estados de hover e um ponteiro que pode fazer clique direito. Os ecrãs pensados para toque pareciam errados com um rato até eu acrescentar handlers `Modifier.onKeyEvent` e feedback de hover.
+- **Recursos e ficheiros.** Ler um asset incluído na app ou escolher um ficheiro é trabalho da plataforma. Deixei isso atrás de pequenas declarações `expect`/`actual`:
+
+```kotlin
+// commonMain
+expect class FileStore {
+    suspend fun read(path: String): ByteArray
+}
+
+// desktopMain
+actual class FileStore {
+    actual suspend fun read(path: String): ByteArray =
+        withContext(Dispatchers.IO) { File(path).readBytes() }
+}
+```
+
+- **Tamanho da janela.** Um layout de telemóvel esticado num monitor de 27 polegadas não é uma app de desktop. Decidir pela largura disponível com `BoxWithConstraints` (um layout lista-detalhe acima de um breakpoint, um único painel abaixo dele) fez mais pela experiência em desktop do que qualquer outra alteração.
+
+## Conclusões
+
+Partilhar a camada de UI funciona bem quando o código partilhado é honesto sobre o que é: layout, estado e lógica de domínio. Tudo o que toca no sistema operativo pertence a uma interface, e cada plataforma merece a sua própria passagem pelo input e pelo comportamento da janela. O resultado não é "escrever uma vez, correr em todo o lado", mas é um núcleo comum grande e bem testado, com camadas finas de plataforma à volta. É essa a parte que importa.

@@ -1,0 +1,199 @@
+/*
+ * The drawing (`map/PlotMap`) as a view that zooms: `--k` times larger, centred on `--x` `--y`,
+ * set by `drawOnPlot()` for its two sizes. They are registered so that they ease as numbers:
+ * the marks shrink by exactly as much as the view grows, and keep their size all the way.
+ */
+@property --k {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 600;
+}
+
+@property --y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 260;
+}
+
+.plot {
+  --k: var(--narrow-k, 1);
+  --x: var(--narrow-x, 600);
+  --y: var(--narrow-y, 260);
+  --line: 2.5px;
+
+  @media (min-width: 48rem) {
+    --line: 1.5px;
+  }
+
+  @media (min-width: 64rem) {
+    --k: var(--wide-k, 1);
+    --x: var(--wide-x, 600);
+    --y: var(--wide-y, 260);
+  }
+}
+
+.plot-view {
+  transform: translate(600px, 260px) scale(var(--k)) translate(calc(var(--x) * -1px), calc(var(--y) * -1px));
+}
+
+.plot-mark {
+  transform: scale(calc(1 / var(--k)));
+}
+
+.plot-line {
+  stroke-width: calc(var(--line) / var(--k));
+}
+
+.plot-route:not([data-on]) {
+  display: none;
+}
+
+.plot-place,
+.plot-name {
+  transition: opacity 0.2s var(--ease-smooth);
+}
+
+[data-routed] .plot-place {
+  opacity: 0.35;
+}
+
+/* The route names its own stops, where they fit at that zoom. */
+[data-routed] .plot-name {
+  opacity: 0;
+}
+
+/*
+ * A picked route draws itself from the first stop to the last, at an even pace (linear: a
+ * journey, not an entrance), and each stop lights up, there and in the list, as it arrives.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .plot {
+    transition:
+      --k 0.9s var(--ease-smooth),
+      --x 0.9s var(--ease-smooth),
+      --y 0.9s var(--ease-smooth);
+  }
+
+  .plot-route[data-on] .plot-line {
+    stroke-dasharray: 1;
+    animation: plot-line linear backwards;
+  }
+
+  .plot-route[data-on] .plot-stop {
+    animation: plot-stop 0.25s var(--ease-smooth) backwards;
+  }
+
+  .route-name {
+    animation: route-name 0.25s var(--ease-smooth) backwards;
+  }
+}
+
+@keyframes plot-line {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes plot-stop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes route-name {
+  from {
+    color: var(--color-ink-secondary);
+  }
+}
+
+/*
+ * MapLibre's controls and popup (components/map/PlaceMap) in the site palette.
+ * Scoped to `.place-map` / `.place-popup` so they win over maplibre-gl.css.
+ */
+.place-map .maplibregl-ctrl-group {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 0.625rem;
+  box-shadow: none;
+}
+
+.place-map .maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--color-line-strong);
+}
+
+/* The control icons are dark SVGs: invert them to the light ink. */
+.place-map .maplibregl-ctrl-icon,
+.place-map .maplibregl-ctrl-attrib-button {
+  filter: invert(1) opacity(0.75);
+}
+
+.place-map .maplibregl-ctrl-attrib {
+  background: rgb(11 16 32 / 0.8);
+  color: var(--color-ink-secondary);
+  font-family: var(--font-mono), monospace;
+  font-size: 10px;
+}
+
+.place-map .maplibregl-ctrl-attrib.maplibregl-compact {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink-secondary);
+}
+
+.place-map .maplibregl-ctrl-attrib .maplibregl-ctrl-attrib-button {
+  background-color: transparent;
+}
+
+.place-map .maplibregl-ctrl-attrib a {
+  color: inherit;
+}
+
+.place-map .maplibregl-cooperative-gesture-screen {
+  background: rgb(11 16 32 / 0.7);
+  color: var(--color-ink-primary);
+  font-size: 0.875rem;
+}
+
+.place-popup .maplibregl-popup-content {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-line-strong);
+  border-radius: 0.75rem;
+  box-shadow: 0 12px 32px -12px rgb(0 0 0 / 0.8);
+  padding: 0.75rem 2rem 0.75rem 0.875rem;
+}
+
+.place-popup .maplibregl-popup-tip {
+  display: none;
+}
+
+.place-popup .maplibregl-popup-close-button {
+  color: var(--color-ink-secondary);
+  font-size: 1.125rem;
+  right: 0.375rem;
+  top: 0.25rem;
+}
+
+.place-popup-name {
+  color: var(--color-ink-primary);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.place-popup-place,
+.place-popup-status {
+  color: var(--color-ink-secondary);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+}
+
+.place-popup-status {
+  color: var(--color-accent-interactive);
+  margin-top: 0.25rem;
+}

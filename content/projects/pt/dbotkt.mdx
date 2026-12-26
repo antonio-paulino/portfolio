@@ -1,0 +1,36 @@
+---
+title: DBotKT
+slug: dbotkt
+order: 4
+tagline: Bot de música para Discord
+summary: "Bot de música para Discord desenvolvido em `Kotlin` com **JDA** e **Lavaplayer**. Toca do YouTube e do Spotify, tem fila, equalizador e letras, e corre em **Docker**."
+tags: [Kotlin, JDA, Lavaplayer, Docker]
+repoUrl: https://github.com/antonio-paulino/DBotKt
+---
+
+O DBotKT toca música nos canais de voz do Discord. Um só processo pode servir vários servidores ao mesmo tempo, cada um com a sua fila e as suas definições.
+
+## Áudio
+
+- A saída é Opus a 48 kHz com reamostragem de alta qualidade, enviada pelo transporte de voz nativo (**udpqueue** e **jdave**, que inclui a voz cifrada ponta a ponta do Discord).
+- Um equalizador com predefinições (graves reforçados, rock, jazz, …) usa o equalizador PCM nativo de 15 bandas do Lavaplayer. A predefinição neutra não acrescenta custo de CPU.
+
+## Fontes
+
+- YouTube através do **youtube-source**, com um backend **yt-dlp** opcional: quando está ativo passa a ser a fonte principal, e a nativa fica como alternativa.
+- Faixas e playlists do Spotify através do **LavaSrc**, espelhadas numa fonte que se pode tocar.
+- Letras do **LRCLIB**, com um menu para escolher a versão exata, sincronizada ou simples.
+
+## No servidor
+
+- Uma única mensagem de leitor interativa, com botões para pausar, saltar, ver a fila, volume, baralhar, repetir e letras.
+- Só quem está no canal de voz do bot pode mudar a reprodução; membros com *Gerir servidor* podem controlá-la de outro canal.
+- O prefixo, o volume e o equalizador de cada servidor ficam guardados em disco e são repostos ao reiniciar.
+- Um cooldown por utilizador e comando trava o spam.
+- O bot sai quando o canal fica vazio, ou ao fim de cinco minutos sem nada para tocar.
+
+## Em funcionamento
+
+O bot é distribuído como imagem Docker, publicada no Docker Hub para `amd64` e `arm64`. Um pequeno endpoint HTTP, `GET /health`, devolve `200` enquanto a ligação ao gateway do Discord está ativa e `503` caso contrário. O `HEALTHCHECK` da imagem usa-o, para que um orquestrador perceba quando o bot não está bem. As estatísticas detalhadas ficam atrás de comandos só para administradores, e o encerramento é feito de forma ordenada.
+
+Os testes juntam testes unitários determinísticos com testes de integração contra a API real do LRCLIB. Estes repetem a tentativa e são ignorados quando não há rede, para que o build continue verde offline. O estilo do código é verificado com ktlint.

@@ -1,0 +1,44 @@
+---
+title: kotlinssh2
+slug: kotlinssh2
+order: 3
+tagline: SSH library for Kotlin
+summary: "SSH library for `Kotlin`, with an API based on **coroutines** and `Flow`. It supports interactive terminals, commands with streamed output, and password or key authentication. In development."
+tags: [Kotlin, Coroutines, Flow, SSH]
+repoUrl: https://github.com/antonio-paulino/sshClientCore
+---
+
+kotlinssh2 is a library for connecting to other machines over SSH from Kotlin apps. The API uses suspending functions and flows, so it doesn't block the caller, and output arrives as it is produced.
+
+It is meant for terminal emulators and automation tools. The repository and the package are named `sshClientCore`.
+
+## What it does
+
+- **Interactive terminal.** A full pseudo-terminal (PTY) with raw ANSI byte streams, window resizing and control keys (Ctrl+C, Tab, arrows).
+- **Streaming commands.** A command's output is a `Flow<CommandChunk>` that keeps `stdout`, `stderr` and the exit code apart.
+- **Authentication.** With a password or a private key.
+- **Host key verification.** Against accepted fingerprints or a `known_hosts` file, or switched off for testing.
+- **Connection.** The connection timeout and the keep-alive interval are part of the configuration, and the session exposes its state as a `StateFlow`.
+
+```kotlin title="Opening a shell"
+val session = client.connect(config)
+val terminal = session.openShell()
+
+terminal.output
+    .onEach { bytes -> print(String(bytes)) }
+    .launchIn(scope)
+
+terminal.send("ls -la\n")
+```
+
+## Design
+
+The library wraps two existing engines, **SSHJ** and **mwiede/jsch**, behind one API; the backend is a configuration choice. It also hides Java's blocking I/O, which lets it fit patterns like MVVM or MVI on Android, on the desktop or in a backend.
+
+Library code and examples live in separate source sets. An interactive desktop terminal shows the API in use without becoming something consumers depend on. The library is published through JitPack, with an optional `uber` jar that bundles its runtime dependencies.
+
+The repository documents the API, practical use cases, Android integration and its design decisions.
+
+## Status
+
+In development. The current version is 0.0.2.

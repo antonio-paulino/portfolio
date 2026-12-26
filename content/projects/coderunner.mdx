@@ -1,0 +1,44 @@
+---
+title: CodeRunner
+slug: coderunner
+order: 2
+tagline: Remote execution of Python programs
+summary: "Distributed system that runs Python programs submitted by its users, each in its own container. Built in `Java` with **gRPC**, **Docker** and **Redis**, on **Google Cloud**."
+tags: [Java, gRPC, Docker, Redis, Google Cloud Platform]
+blogSlug: distributed-workers-grpc-docker
+gallery:
+  - type: diagram
+    diagramId: coderunner
+    alt: "CodeRunner architecture: clients, the ManagerServer, three RunServers with their containers, and Redis"
+    caption: fig. 01 · clients, ManagerServer, RunServers and Redis
+---
+
+CodeRunner is a platform for teaching programming. Users submit Python programs and get their output back. Each program runs in a temporary container, with no network and with memory and time limits.
+
+Group project for the Distributed Computing course of my master's degree. The code is private for now.
+
+## Components
+
+- **ManagerServer:** the one fixed address. RunServers register with it, and it tells each new client which RunServer to use, sharing the clients out evenly.
+- **RunServer:** receives programs, runs them in containers and keeps their output. New ones can join at any time.
+- **Redis:** holds the state of every request, shared by all the RunServers.
+
+Each pair that talks has its own gRPC contract, so the ManagerServer, the RunServers and the clients depend only on the part they use.
+
+## A request, step by step
+
+1. The client asks the ManagerServer for a RunServer.
+2. It streams the program to that server, with an optional input file.
+3. The server records the request in Redis as pending and returns an identifier straight away, without waiting for the run.
+4. When it has a free slot, it starts a container, waits for it to finish, saves the final state and removes the container.
+5. The client uses the identifier to ask for the state, and the output comes back as a stream.
+
+## Finding a result
+
+The output of a program stays on the RunServer that ran it. Redis stores the state and the address of that server, never the output. That is enough for a client to get a result with only its identifier, even when it is connected to another server or has been restarted.
+
+## Isolation
+
+Containers have no network, 256 MB of memory with no extra swap, a CPU limit and an unprivileged user. A program that runs for more than 10 seconds is stopped and reported as a timeout, apart from ordinary errors.
+
+Each RunServer also limits how many containers run at once. Requests over that limit wait in a queue, still pending. The [write-up on the blog](/blog/distributed-workers-grpc-docker) goes through these decisions.

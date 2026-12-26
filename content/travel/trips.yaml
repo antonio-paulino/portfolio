@@ -1,0 +1,46 @@
+# Every trip, any order (the page sorts them, newest first, grouped by year).
+# Days are not logged: `start` is a month (`2025-11`) or, when the month is not known,
+# a year (`2024`). `end` is optional, for a trip over several months (`2025-08`) or
+# years, in the same form as `start`. `places` are ids from places.yaml, in the order
+# visited. `title` and `note` are optional, in both languages.
+#
+# - start: 2025-07
+#   end: 2025-08
+#   places: [sofia]
+#   title:
+#     en: Balkans by train
+#     pt: Balcãs de comboio
+#   note:
+#     en: A short line about the trip.
+#     pt: Uma linha curta sobre a viagem.
+
+- start: 2026-08
+  places: [barcelona, zaragoza, toledo]
+
+- start: 2025-07
+  end: 2025-08
+  places: [frankfurt, sofia, plovdiv, burgas, rila-monastery]
+
+- start: 2024-11
+  places: [palermo]
+
+- start: 2024-07
+  end: 2024-08
+  places: [murcia, sevilla, toledo]
+
+- start: 2023-08
+  places: [madrid]
+
+- start: 2023-07
+  end: 2023-08
+  places: [paris, strasbourg, munich, prague, vienna, budapest, split]
+
+- start: 2022-03
+  end: 2022-04
+  places: [roma, florence, vatican-city]
+
+- start: 2016
+  places: [dublin]
+
+- start: 2012
+  places: [paris]

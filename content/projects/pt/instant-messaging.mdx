@@ -1,0 +1,51 @@
+---
+title: Instant Messaging & Chimp
+slug: instant-messaging
+order: 1
+tagline: Mensagens em tempo real, na web e em Android
+summary: "Aplicação para trocar mensagens em tempo real. Tem uma API REST em `Kotlin` com **Spring Boot** e **JPA**, um cliente web em `TypeScript` com **React** e **MUI**, e o **Chimp**, um cliente Android em `Kotlin` com **Jetpack Compose**."
+tags: [Kotlin, Spring Boot, PostgreSQL, TypeScript, React, Jetpack Compose]
+repoUrl: https://github.com/antonio-paulino/Instant-Messaging
+gallery:
+  - type: diagram
+    diagramId: instant-messaging
+    alt: "Arquitetura do Instant Messaging: o cliente web e o Chimp, a API que partilham, o PostgreSQL e o Firestore"
+    caption: fig. 01 · cliente web, Chimp, a API e o que cada um guarda
+---
+
+O Instant Messaging permite trocar mensagens em tempo real através de canais. Tem três partes: uma API REST, um cliente web e o Chimp, o cliente Android. Os dois clientes usam a mesma API.
+
+Desenvolvido no ISEL com o [Bernardo Pereira](https://github.com/BernardoPe).
+
+## Funcionalidades
+
+- Canais públicos, e canais privados em que se entra por convite.
+- Papéis em cada canal, que definem quem o gere, quem escreve e quem só lê.
+- Mensagens, convites e alterações aos canais que aparecem sem recarregar.
+- No Android, notificações de mensagens e convites novos, e canais que se podem ler sem internet.
+
+## API
+
+Desenvolvida em Kotlin com Spring Boot, e Spring Data JPA sobre PostgreSQL. Está documentada com uma especificação OpenAPI.
+
+O HTTP, a lógica de negócio, o acesso a dados e o domínio são módulos separados. Os repositórios têm duas implementações, uma com JPA e outra em memória, para os testes.
+
+## Cliente web
+
+Single-page application desenvolvida em TypeScript com React e Material UI. Os canais, as mensagens e os convites carregam à medida que se faz scroll, e as listas só desenham os elementos visíveis.
+
+## Chimp, o cliente Android
+
+O [Chimp](https://github.com/antonio-paulino/Chimp) é desenvolvido em Kotlin com Jetpack Compose, e Ktor para os pedidos à API.
+
+Uma tarefa em segundo plano (WorkManager) recebe as mensagens novas, mostra as notificações e guarda os canais e as mensagens no Firestore. Sem rede, a aplicação lê-os da cache local do Firestore.
+
+## Tempo real
+
+A API envia as atualizações por Server-Sent Events: cada cliente mantém uma ligação aberta e recebe por ela o que muda.
+
+Cada evento tem um identificador. Quando um cliente volta a ligar-se, envia o último que recebeu, e a API reenvia o que ficou por entregar.
+
+## Deploy
+
+Uma tarefa Gradle compila a aplicação e arranca-a com Docker: a base de dados, a API e o nginx, que serve o cliente web.

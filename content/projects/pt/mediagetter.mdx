@@ -1,0 +1,35 @@
+---
+title: MediaGetter
+slug: mediagetter
+order: 5
+tagline: Downloads de vídeo e áudio no Windows
+summary: "Aplicação de desktop para descarregar vídeo e áudio do YouTube e de outros sites. Desenvolvida em `Kotlin` com **Compose Desktop**, sobre o **yt-dlp** e o **FFmpeg**."
+tags: [Kotlin, Compose Desktop, Coroutines, yt-dlp, FFmpeg]
+repoUrl: https://github.com/antonio-paulino/MediaGetter
+---
+
+O MediaGetter é uma interface gráfica para o **yt-dlp** e o **FFmpeg**. Pesquisa-se no YouTube ou cola-se um link, escolhe-se a qualidade e o formato, e acompanha-se o download.
+
+A versão para Windows inclui o FFmpeg e o seu próprio runtime de Java, e descarrega o yt-dlp sozinha. O código também suporta macOS e Linux, mas só o testo regularmente em Windows.
+
+## Downloads
+
+- As playlists e os canais são detetados a partir do link, e escolhem-se as entradas a acrescentar.
+- Os downloads passam por uma fila, de um a quatro ao mesmo tempo. Cada um pode ser cancelado, repetido ou removido, e mostra a percentagem, a velocidade e o tempo que falta.
+- O vídeo vem na qualidade escolhida. O áudio pode ficar como está ou ser convertido para MP3, M4A, Opus, FLAC ou WAV.
+- As predefinições resolvem os casos comuns com um clique: melhor qualidade, 1080p, ficheiro mais pequeno e MP3.
+
+## Opções
+
+- Descarregar só uma parte, de um instante de início a um de fim.
+- Remover patrocínios e introduções com o **SponsorBlock**.
+- Incluir no ficheiro as legendas, os capítulos, os metadados e a miniatura.
+- Limitar a velocidade e manter o yt-dlp atualizado automaticamente.
+
+## Como está feito
+
+A interface está escrita em Compose com Material 3. O código divide-se em interface, aplicação, domínio e infraestrutura, e o domínio não depende de nenhuma das outras.
+
+O yt-dlp e o FFmpeg correm como processos separados, e a aplicação lê o output deles para mostrar o progresso. As definições ficam guardadas em JSON na pasta do utilizador.
+
+É distribuído como instalador `.msi` ou como pasta portátil.

@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Actions pinned to a commit (a tag can be moved to other code); Dependabot updates
+      # the SHA and the version comment together.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      # Fails on any known high or critical vulnerability in the dependency tree.
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+      - name: Lint
+        run: npm run lint
+
+      # tsc needs the generated Velite collections (`@content`) and the route types
+      # (`PageProps`), both git-ignored, so generate them first.
+      - name: Generate content and route types
+        run: |
+          npm run content
+          npx next typegen
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # Gzipped first-load JS of every prerendered page against a fixed budget.
+      - name: Bundle budget
+        run: npm run test:bundle
+
+      # Serves the build with `next start` and checks every route, status and security header.
+      - name: Smoke test
+        run: npm run test:smoke
+
+      - name: File size limit (200 lines)
+        run: |
+          over=$(find src -type f \( -name '*.ts' -o -name '*.tsx' \) -exec wc -l {} + \
+            | awk '$2 != "total" && $1 > 200 { print $1 "\t" $2 }')
+          if [ -n "$over" ]; then
+            echo "Files over 200 lines:"
+            echo "$over"
+            exit 1
+          fi
+          echo "All src/ .ts/.tsx files are within 200 lines."

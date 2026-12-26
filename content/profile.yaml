@@ -1,0 +1,238 @@
+# Personal details and page copy. Everything here is validated by the `profile`
+# schema in velite.config.ts; an invalid or missing field fails the build.
+
+name: António Paulino
+
+# Public contact address: shown on /about, in the top bar, the ⌘K menu and JSON-LD.
+email: antonioppaulino2@gmail.com
+
+links:
+  github: https://github.com/antonio-paulino
+  linkedin: https://www.linkedin.com/in/antonio-paulinoo
+
+# ISO 3166 country code (JSON-LD) and IANA time zone (the clock in the top bar).
+country: PT
+timeZone: Europe/Lisbon
+
+location:
+  en: Portugal
+  pt: Portugal
+
+role:
+  en: Computer Science and Engineering student
+  pt: Estudante de Engenharia Informática
+
+# Default <title> and meta description.
+title:
+  en: António Paulino · Computer Science and Engineering student
+  pt: António Paulino · Estudante de Engenharia Informática
+
+description:
+  en: "António Paulino, master's student in Computer Science and Engineering at ISEL, in Lisbon. Mobile and multiplatform apps in Kotlin, backends and distributed systems."
+  pt: "António Paulino, estudante do mestrado em Engenharia Informática no ISEL, em Lisboa. Aplicações móveis e multiplataforma em Kotlin, backends e sistemas distribuídos."
+
+home:
+  title:
+    en: Hello, I'm António Paulino.
+    pt: Olá, sou o António Paulino.
+  subtitle:
+    en: "Master's student in Computer Science and Engineering at ISEL, in Lisbon. I develop mobile and multiplatform apps in Kotlin, and the backends that support them."
+    pt: "Estudante do mestrado em Engenharia Informática e de Computadores no ISEL, em Lisboa. Desenvolvo aplicações móveis e multiplataforma em Kotlin, e os backends que as suportam."
+  # The project shown large under the hero: its slug, and a line or two about it.
+  # The drawing is the first slide of that project's gallery.
+  featured:
+    project: instant-messaging
+    summary:
+      en: "App for exchanging messages in real time, in public or private channels. It has a REST API in Kotlin and Spring Boot, a web client in TypeScript and React, and an Android app, Chimp, in Kotlin and Jetpack Compose."
+      pt: "Aplicação para trocar mensagens em tempo real, em canais públicos ou privados. Tem uma API REST em Kotlin e Spring Boot, um cliente web em TypeScript e React, e uma aplicação Android, o Chimp, em Kotlin e Jetpack Compose."
+  # The OpenGraph card of the home page.
+  ogDescription:
+    en: "Mobile and multiplatform apps in Kotlin, and the backends that support them."
+    pt: "Aplicações móveis e multiplataforma em Kotlin, e os backends que as suportam."
+  ogTags: [Kotlin, Android, Compose, Backend, Distributed Systems]
+
+work:
+  description:
+    en: "Projects by António Paulino: mobile and desktop apps, backends, distributed systems and libraries."
+    pt: "Projetos de António Paulino: aplicações móveis e de desktop, backends, sistemas distribuídos e bibliotecas."
+  intro:
+    en: "Mobile and desktop apps, backends, distributed systems and libraries. Some were developed as course projects at ISEL."
+    pt: "Aplicações móveis e de desktop, backends, sistemas distribuídos e bibliotecas. Alguns foram desenvolvidos em unidades curriculares do ISEL."
+
+blog:
+  description:
+    en: Articles and notes about Kotlin, Android, software architecture, backend engineering and distributed systems.
+    pt: Artigos e notas sobre Kotlin, Android, arquitetura de software, backend e sistemas distribuídos.
+  intro:
+    en: "Articles about projects I've worked on and the technologies I used."
+    pt: "Artigos sobre projetos em que trabalhei e as tecnologias que usei."
+
+# The /travel page (linked from /about and the ⌘K menu).
+# Places and trips live in content/travel/places.yaml and trips.yaml.
+travel:
+  title:
+    en: Travel
+    pt: Viagens
+  description:
+    en: "The places António Paulino has visited, on a map, and the trips by year."
+    pt: "Os lugares que António Paulino visitou, num mapa, e as viagens por ano."
+  intro:
+    en: "The places I've visited, on a map, and my trips by year."
+    pt: "Os lugares que visitei, num mapa, e as minhas viagens por ano."
+
+about:
+  description:
+    en: About António Paulino, a Computer Science and Engineering student at ISEL interested in Kotlin, Android, multiplatform development and distributed systems.
+    pt: Sobre António Paulino, estudante de Engenharia Informática no ISEL, interessado em Kotlin, Android, desenvolvimento multiplataforma e sistemas distribuídos.
+
+  # Spoken languages, shown under the name.
+  languages:
+    - en: Portuguese
+      pt: Português
+    - en: English
+      pt: Inglês
+
+  # Short and direct: what I do, then with what. Someone who doesn't program should follow it.
+  # The first line of "Who I am", set large.
+  opening:
+    en: "I develop mobile apps, multiplatform apps and the servers that support them."
+    pt: "Desenvolvo aplicações móveis, aplicações multiplataforma e os servidores que as suportam."
+
+  # One paragraph per item.
+  introduction:
+    en:
+      - "I'm doing my master's in Computer Science and Engineering at ISEL, in Lisbon, where I also did my bachelor's degree."
+      - "I'm currently developing kotlinssh2, an SSH library for Kotlin. I also worked on Instant Messaging, a messaging app for the web and Android, and on CodeRunner, a distributed system that runs programs in containers."
+    pt:
+      - "Estou a fazer o mestrado em Engenharia Informática e de Computadores no ISEL, em Lisboa, onde também fiz a licenciatura."
+      - "Neste momento, estou a desenvolver o kotlinssh2, uma biblioteca SSH para Kotlin. Também trabalhei no Instant Messaging, uma aplicação de mensagens para a web e Android, e no CodeRunner, um sistema distribuído que executa programas em contentores."
+
+  # "What I can do". `drawing`: its line drawing (components/diagrams/FocusSketch.tsx).
+  focus:
+    - title:
+        en: Mobile apps
+        pt: Aplicações móveis
+      drawing: compose
+      description:
+        en: Android apps, developed in Kotlin with Jetpack Compose. Also with Flutter.
+        pt: Aplicações Android, desenvolvidas em Kotlin com Jetpack Compose. Também com Flutter.
+
+    - title:
+        en: Multiplatform apps
+        pt: Aplicações multiplataforma
+      drawing: multiplatform
+      description:
+        en: The same app for phones and computers, with shared code in Compose Multiplatform.
+        pt: A mesma aplicação para telemóvel e computador, com código partilhado em Compose Multiplatform.
+
+    - title:
+        en: Servers and data
+        pt: Servidores e dados
+      drawing: backend
+      description:
+        en: APIs that apps use to store and fetch information, with Spring Boot and PostgreSQL.
+        pt: APIs que as aplicações usam para guardar e obter informação, com Spring Boot e PostgreSQL.
+
+    - title:
+        en: Distributed systems
+        pt: Sistemas distribuídos
+      drawing: distributed
+      description:
+        en: Several servers sharing the same work, with gRPC, Docker and Google Cloud.
+        pt: Vários servidores a dividir o mesmo trabalho, com gRPC, Docker e Google Cloud.
+
+  # Everything I've worked with, in groups under the cells. Names are the same in every language.
+  technologies:
+    - title:
+        en: Languages
+        pt: Linguagens
+      items: [Kotlin, Java, TypeScript, JavaScript, Dart, C, Python, Assembly]
+    - title:
+        en: Apps and interfaces
+        pt: Aplicações e interfaces
+      items: [Android, Jetpack Compose, Compose Multiplatform, Flutter, React, Next.js, Handlebars]
+    - title:
+        en: Servers
+        pt: Servidores
+      items: [Spring Boot, Node.js, Express, gRPC, Docker, Google Cloud]
+    - title:
+        en: Data
+        pt: Dados
+      items: [PostgreSQL, MongoDB, Elasticsearch, Firebase, Redis]
+
+  # Academic background, shown on the about page (newest first is computed).
+  # `start` / `end`: a month (2022-09) or a year (2023); `end: present` while ongoing.
+  studies:
+    - title:
+        en: Master's in Computer Science and Engineering
+        pt: Mestrado em Engenharia Informática e de Computadores
+      start: 2026-07
+      end: present
+      place:
+        en: Instituto Superior de Engenharia de Lisboa (ISEL)
+        pt: Instituto Superior de Engenharia de Lisboa (ISEL)
+
+    - title:
+        en: Bachelor's in Computer Science and Engineering
+        pt: Licenciatura em Engenharia Informática e de Computadores
+      start: 2022-09
+      end: 2026-07
+      place:
+        en: Instituto Superior de Engenharia de Lisboa (ISEL)
+        pt: Instituto Superior de Engenharia de Lisboa (ISEL)
+
+  # Activities outside the degree. Same dates as above; no `end` for a single month.
+  activities:
+    - title:
+        en: Chair of the Supervisory Board
+        pt: Presidente do Conselho Fiscal
+      place:
+        en: ISEL Students' Association (AEISEL)
+        pt: Associação de Estudantes do ISEL (AEISEL)
+      start: 2027
+      description:
+        en: 2027 term.
+        pt: Mandato de 2027.
+
+    - title:
+        en: ISEL ambassador
+        pt: Embaixador do ISEL
+      place:
+        en: Inspiring Future
+        pt: Inspiring Future
+      start: 2023
+      end: present
+      description:
+        en: I visit secondary schools to show students what they can study at ISEL.
+        pt: Vou a escolas secundárias mostrar aos alunos o que podem estudar no ISEL.
+
+    - title:
+        en: Mentor to new students
+        pt: Mentor de novos alunos
+      place:
+        en: MENTORI@IPL programme, ISEL
+        pt: Programa MENTORI@IPL, ISEL
+      start: 2023
+      end: 2025
+      description:
+        en: I helped first-year students settle in, both with the course and with the people.
+        pt: Ajudei estudantes do 1.º ano a adaptarem-se ao curso e às pessoas.
+
+    - title:
+        en: International programme on public transport
+        pt: Programa internacional sobre transportes públicos
+      place:
+        en: BIP Smart Cities & Integrated Mobility
+        pt: BIP Smart Cities & Integrated Mobility
+      start: 2026-05
+      description:
+        en: In a team with people from different cultures, I worked on ways to make more people want to use public transport.
+        pt: Numa equipa com pessoas de várias culturas, trabalhei em formas de levar mais gente a querer usar os transportes públicos.
+      note:
+        en: "Final grade: 17/20"
+        pt: "Classificação final: 17/20"
+      blogSlug: beyond-the-fare
+
+  contact:
+    en: "Send me an email or use the form below. I'm also on GitHub and LinkedIn."
+    pt: "Envia-me um email ou usa o formulário abaixo. Também estou no GitHub e no LinkedIn."

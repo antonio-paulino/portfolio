@@ -1,0 +1,85 @@
+---
+title: Distributed Code Execution with gRPC, Redis and Docker
+slug: distributed-workers-grpc-docker
+date: 2026-11-20
+updated: 2026-12-22
+summary: "How CodeRunner runs Python programs submitted by its users: several `gRPC` servers sharing the work, the state in `Redis`, and one `Docker` container per program."
+tags: [Java, gRPC, Redis, Docker, Distributed Systems]
+---
+
+A platform for teaching programming has to run code that other people wrote. That code is untrusted, it may never finish, and it comes from many people at once.
+
+[CodeRunner](/projects/coderunner) was group work for the Distributed Computing course of my master's degree. It shares the clients between several servers and runs every program in its own container. This post explains the decisions behind that: where a request goes, where its result is kept and what stops one program from harming the others.
+
+## Three parts
+
+- The **ManagerServer** has the only fixed address. It keeps the list of servers and gives each client one of them.
+- A **RunServer** receives programs, runs them and keeps their output. There are several, on different virtual machines.
+- **Redis** holds the state of every request, where all the RunServers can read it.
+
+A new RunServer needs to know only the ManagerServer's address. It registers with its own IP and port, receives the address of Redis in return, and from then on it is one of the servers that clients can be given.
+
+## The life of a request
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant M as ManagerServer
+    participant R as RunServer
+    participant S as Redis
+    participant D as container
+    C->>M: get a server
+    M-->>C: RunServer address
+    C->>R: submit program and input
+    R->>S: request pending
+    R-->>C: identifier
+    R->>D: start
+    D-->>R: finished
+    R->>S: final state and server address
+    R->>D: remove
+```
+
+The submission returns an identifier before the program has run. So the client isn't held waiting for code that might take ten seconds or fail. It asks for the result later, with that identifier.
+
+## The contracts
+
+There are three gRPC contracts, one for each pair that talks: ManagerServer and RunServer, ManagerServer and client, RunServer and client. A client never sees how servers register, so that part can change without the client noticing.
+
+The execution contract streams in both directions, in separate calls. The program travels from the client to the server in blocks of bytes, and the output comes back the same way. Neither has to fit in a single message.
+
+## State in Redis, output on the server
+
+Redis stores the state of a request and the address of the server that ran it. It does not store what the program printed: that stays in files on the RunServer.
+
+This keeps Redis small, but creates the most interesting problem in the project: finding the output. The client may come back connected to another RunServer, or may have restarted and know only the identifier, while the files are on a different machine. That is what the address in Redis is for: the identifier leads to the state, and the state leads to the server that has the files.
+
+To keep the files from piling up, each result is deleted once it is no longer needed.
+
+## Isolation with Docker
+
+The RunServer controls Docker from Java with the **docker-java** library. Each container starts from the `python:3.12-slim` image with a few limits:
+
+| Limit | Value | What it stops |
+| --- | --- | --- |
+| Network | none | Connections to the outside |
+| Memory | 256 MB, no extra swap | A program that keeps allocating |
+| CPU | capped per container | One program slowing down the others |
+| Time | 10 seconds | Infinite loops |
+| User | unprivileged | Running as root inside the container |
+
+The request's directory is mounted in the container. The program reads its input from there and writes its output, its errors and its exit code there. That code decides the final state: `0` is success, `124` is a timeout and anything else is an error.
+
+The container is removed in every case, including when something goes wrong on the way.
+
+## A limit on containers
+
+Limiting each container is not enough if a server can start any number of them. Each RunServer runs a fixed maximum at the same time, and the requests beyond it wait in a queue.
+
+Nothing changes for the client. It already has its identifier, and the request stays pending until a slot is free. If many submissions arrive at once, results take longer, but the machine copes.
+
+## Trade-offs
+
+- **A container per request.** It is the simplest way to be sure one program leaves nothing behind for the next, but every run pays for starting it.
+- **Containers are not a perfect sandbox.** They share the host's kernel. For hostile code, a runtime such as gVisor would add another barrier.
+- **Output lives in one place.** If a RunServer disappears, so do the results it had not delivered. The project assumes servers don't fail. To handle failures, the output would have to be in shared storage.
+- **One ManagerServer.** A single fixed address keeps things simple, but if the ManagerServer stops, new clients have nobody to point them to a server.

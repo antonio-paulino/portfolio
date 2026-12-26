@@ -1,0 +1,44 @@
+---
+title: CodeRunner
+slug: coderunner
+order: 2
+tagline: Execução remota de programas Python
+summary: "Sistema distribuído que executa programas Python submetidos pelos utilizadores, cada um no seu contentor. Feito em `Java` com **gRPC**, **Docker** e **Redis**, na **Google Cloud**."
+tags: [Java, gRPC, Docker, Redis, Google Cloud Platform]
+blogSlug: distributed-workers-grpc-docker
+gallery:
+  - type: diagram
+    diagramId: coderunner
+    alt: "Arquitetura do CodeRunner: clientes, o ManagerServer, três RunServers com os seus contentores, e o Redis"
+    caption: fig. 01 · clientes, ManagerServer, RunServers e Redis
+---
+
+O CodeRunner é uma plataforma de ensino de programação. Os utilizadores submetem programas Python e recebem o respetivo output. Cada programa corre num contentor temporário, sem rede e com limites de memória e de tempo.
+
+Projeto de grupo da unidade curricular de Computação Distribuída, do mestrado. Por agora, o código é privado.
+
+## Componentes
+
+- **ManagerServer:** o único endereço fixo. Os RunServers registam-se nele, e é ele que diz a cada cliente novo que RunServer usar, repartindo os clientes de forma equilibrada.
+- **RunServer:** recebe os programas, corre-os em contentores e guarda o output. Podem entrar servidores novos a qualquer momento.
+- **Redis:** guarda o estado de todos os pedidos, partilhado por todos os RunServers.
+
+Cada par que comunica tem o seu contrato gRPC, por isso o ManagerServer, os RunServers e os clientes só dependem da parte que usam.
+
+## Um pedido, passo a passo
+
+1. O cliente pede um RunServer ao ManagerServer.
+2. Envia o programa em stream a esse servidor, com um ficheiro de input opcional.
+3. O servidor regista o pedido no Redis como pendente e devolve logo um identificador, sem esperar pela execução.
+4. Quando tem uma vaga, lança um contentor, espera que termine, guarda o estado final e remove o contentor.
+5. O cliente usa o identificador para pedir o estado, e o output chega em stream.
+
+## Encontrar um resultado
+
+O output de um programa fica no RunServer que o correu. O Redis guarda o estado e o endereço desse servidor, nunca o output. Isso basta para um cliente obter um resultado só com o identificador, mesmo que esteja ligado a outro servidor ou tenha sido reiniciado.
+
+## Isolamento
+
+Os contentores não têm rede, têm 256 MB de memória sem swap adicional e um limite de CPU, e correm com um utilizador sem privilégios. Um programa que passe dos 10 segundos é terminado e fica como timeout, à parte dos erros normais.
+
+Cada RunServer limita também quantos contentores correm ao mesmo tempo. Os pedidos acima desse limite esperam numa fila, ainda pendentes. O [artigo no blog](/blog/distributed-workers-grpc-docker) percorre estas decisões.

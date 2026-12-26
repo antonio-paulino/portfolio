@@ -1,0 +1,233 @@
+@import "tailwindcss";
+@import "../styles/prose.css";
+@import "../styles/code.css";
+@import "../styles/signature.css";
+@import "../styles/map.css";
+@import "../styles/motion.css";
+@import "../styles/snow.css";
+@import "../styles/new-year.css";
+@plugin "@tailwindcss/typography";
+
+/* ---------------------------------------------------------------------------
+ * Design tokens — dark-first editorial palette.
+ * `static` emits every token on :root even when no utility uses it, so SVGs
+ * and plain CSS can reference them directly (e.g. `stroke="var(--color-surface)"`).
+ *
+ * Fonts: `--font-sans` / `--font-mono` are set by next/font in layout.tsx
+ * (Inter / JetBrains Mono) and drive the `font-sans` / `font-mono` utilities.
+ * ------------------------------------------------------------------------ */
+@theme static {
+  --color-canvas: #0d0f13; /* base background: near-neutral, a faint cool cast */
+  --color-surface: #171b22; /* subtle surfaces: frames, code blocks, pills */
+  --color-line: #2b313b; /* 1px rules, dividers and frame borders (visible on canvas and surface) */
+  --color-line-strong: #3d4552; /* border for elements floating over content (mobile dock, buttons) */
+  --color-ink-primary: #f1f3f6; /* primary text: a soft white, less glare than #fff */
+  --color-ink-secondary: #a4adba; /* secondary text */
+  --color-accent-primary: #00529b; /* primary blue — non-text accents only */
+  --color-accent-interactive: #438ff5; /* links, hover, focus, highlights */
+
+  /*
+   * Two text roles on top of Tailwind's scale. `text-label`: small monospace labels
+   * (section labels, years, counters). `text-row`: descriptions in list rows (posts,
+   * projects, CV, focus), between `text-sm` and `text-base`.
+   */
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.4;
+  --text-row: 0.9375rem;
+  --text-row--line-height: 1.65;
+
+  /*
+   * Motion: one ease-out curve for the whole site (the same as Motion's entrances), so
+   * every `transition-*` utility settles the same way. `ease-smooth` is also a utility.
+   */
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: var(--ease-smooth);
+}
+
+/*
+ * Light theme: the same roles on a light canvas. `data-theme` on <html> is set before
+ * paint by the inline script in the root layout (src/lib/theme.ts) from the visitor's
+ * choice, or from the system setting; without JS, the media query follows the system.
+ */
+:root[data-theme="light"] {
+  --color-canvas: #f7f8fa;
+  --color-surface: #eaedf1;
+  --color-line: #d5dae1;
+  --color-line-strong: #b7bfca;
+  --color-ink-primary: #0d0f13;
+  --color-ink-secondary: #4a5361;
+  --color-accent-primary: #00529b;
+  --color-accent-interactive: #1d66cc;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    --color-canvas: #f7f8fa;
+    --color-surface: #eaedf1;
+    --color-line: #d5dae1;
+    --color-line-strong: #b7bfca;
+    --color-ink-primary: #0d0f13;
+    --color-ink-secondary: #4a5361;
+    --color-accent-primary: #00529b;
+    --color-accent-interactive: #1d66cc;
+    color-scheme: light;
+  }
+}
+
+:root {
+  color-scheme: dark;
+  /*
+   * Standard scrollbars (Firefox, and Chromium 121+, where this overrides ::-webkit-scrollbar).
+   * The track is transparent so the reserved gutter shows the <html> background (canvas,
+   * grain) instead of a flat strip, most visible on pages that don't scroll.
+   */
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+@layer base {
+  /*
+   * Fixed chrome: anchors and keyboard focus stop clear of it. Mobile has the bottom dock
+   * (no top bar); from md up, the top bar. Replaces per-element scroll-margin.
+   */
+  html {
+    /*
+     * Always reserve the scrollbar's width, so the centred top bar and the column don't
+     * shift sideways between a page that scrolls and one that fits (/projects → /blog),
+     * or when an overlay locks scroll. No effect with overlay scrollbars (macOS, mobile).
+     */
+    scrollbar-gutter: stable;
+    scroll-behavior: smooth;
+    scroll-padding-top: 1.5rem;
+    scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+
+  @media (width >= 48rem) {
+    html {
+      scroll-padding-top: 7rem;
+      scroll-padding-bottom: 1.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  /*
+   * The canvas lives on <html>, not <body>: the root background colour paints the whole
+   * window, the reserved scrollbar gutter included (with the grain, see below).
+   * The body stays transparent (a body background would cover the grain below).
+   */
+  html {
+    /* The page's flat tone: the canvas, or with the grain its average (below). The top-bar fade starts from it. */
+    --page-tone: var(--color-canvas);
+    background-color: var(--page-tone);
+  }
+
+  body {
+    color: var(--color-ink-primary);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    text-rendering: optimizeLegibility;
+  }
+
+  /*
+   * Experimental film grain (`siteConfig.experiments.grain` sets `data-grain` on <html>).
+   * A tiled SVG noise on the <html> background, fixed to the viewport. It textures the
+   * canvas, never the text. The strength is baked into the SVG's alpha row: light noise at
+   * 9% on dark, dark noise at 8% on light; no animation.
+   *
+   * Browsers paint only the background *colour* in the reserved scrollbar gutter (images
+   * and content are clipped at its edge), so on a page that doesn't scroll the gutter
+   * would show the bare canvas, darker than the grained page. So the colour is the grain's
+   * average over the canvas (measured: white at 4.5% on dark, black at 4% on light) and
+   * the plain canvas sits as an image layer under the grain: the page looks as before and
+   * the gutter matches its tone.
+   */
+  html[data-grain] {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --page-tone: color-mix(in srgb, var(--color-canvas), white 4.5%);
+    background-color: var(--page-tone);
+    background-image: var(--grain), linear-gradient(var(--color-canvas), var(--color-canvas));
+    background-attachment: fixed;
+  }
+
+  :root[data-theme="light"][data-grain] {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .08 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --page-tone: color-mix(in srgb, var(--color-canvas), black 4%);
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme])[data-grain] {
+      --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .08 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      --page-tone: color-mix(in srgb, var(--color-canvas), black 4%);
+    }
+  }
+
+  /* The subtle radial glow at the top of every page, under the transparent nav and behind the content. */
+  .page-glow::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    z-index: -10;
+    height: 38rem;
+    pointer-events: none;
+    background: radial-gradient(ellipse 50% 60% at 50% 0%, rgb(0 82 155 / 0.15), transparent);
+  }
+
+  ::selection {
+    background-color: var(--color-accent-primary);
+    color: #ffffff; /* on #00529B in both themes */
+  }
+
+  /*
+   * One focus style everywhere: 2px interactive-blue ring, keyboard focus only.
+   * The outline follows each element's own border-radius, so pills keep a pill ring.
+   */
+  :focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-interactive);
+    outline-offset: 3px;
+  }
+
+  /* Programmatic focus targets (e.g. <main> after "back to top") never show a ring. */
+  [tabindex="-1"]:focus-visible {
+    outline: none;
+  }
+
+  /* WebKit / Blink scrollbars — thin, on-palette. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-line-strong);
+    border: 3px solid var(--color-canvas);
+    border-radius: 9999px;
+  }
+
+  pre::-webkit-scrollbar-thumb,
+  figure::-webkit-scrollbar-thumb {
+    border-color: var(--color-surface);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: color-mix(in srgb, var(--color-ink-secondary) 40%, transparent);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}

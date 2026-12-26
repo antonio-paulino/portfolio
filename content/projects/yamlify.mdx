@@ -1,0 +1,35 @@
+---
+title: yamlify
+slug: yamlify
+order: 6
+tagline: YAML parser for the JVM
+summary: "YAML parser for the JVM, developed in `Kotlin`. It creates objects from YAML text in two ways: with the **Reflection API** and with **bytecode generated at runtime**."
+tags: [Kotlin, JVM, Reflection, Cojen Maker, JMH]
+repoUrl: https://github.com/antonio-paulino/yamlify
+---
+
+yamlify turns YAML text into instances of your own classes. It was a group project at ISEL, in three stages: a parser based on reflection, another that generates bytecode, and lazy reading in both.
+
+It supports a subset of [YAML 1.2.2](https://yaml.org/spec/1.2.2): no block strings, line folding or flow styles, and objects are created only through their constructors.
+
+## Reflection
+
+The first parser, `YamlParserReflect`, reads a class's constructor at runtime and calls it with the parsed values. Two annotations extend it:
+
+- `@YamlArg` maps a YAML key to a parameter with a different name, such as `city of birth` to `from`.
+- `@YamlConvert` plugs in a converter for any type, such as reading `birth: 2004-05-26` as a `LocalDate`.
+
+## Generated code
+
+The second parser, `YamlParserCojen`, behaves the same but no longer instantiates through reflection. For each domain class it generates a dedicated parser class at runtime with the **Cojen Maker**, so creating an object is a direct constructor call. Reflection is still used, but only to read metadata.
+
+The two were benchmarked with **JMH** against a baseline: a parser written by hand for one class. In [our results](https://github.com/antonio-paulino/yamlify/blob/main/benchmark-results.md), the generated code reached about 98% of the baseline's throughput, and reflection between 75% and 84%.
+
+## Lazy and eager
+
+The last stage added streaming:
+
+- `parseSequence` reads a root YAML list as a lazy `Sequence`, producing each element only when it is consumed.
+- `parseFolderEager` and `parseFolderLazy` parse every `.yaml` file in a folder, as a list or as a lazy sequence.
+
+Tests show the difference in practice: changing a file during iteration is visible to the lazy version and not to the eager one.

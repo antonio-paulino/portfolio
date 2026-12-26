@@ -1,0 +1,51 @@
+---
+title: Instant Messaging & Chimp
+slug: instant-messaging
+order: 1
+tagline: Real-time messaging, on the web and Android
+summary: "App for exchanging messages in real time. It has a REST API in `Kotlin` with **Spring Boot** and **JPA**, a web client in `TypeScript` with **React** and **MUI**, and **Chimp**, an Android client in `Kotlin` with **Jetpack Compose**."
+tags: [Kotlin, Spring Boot, PostgreSQL, TypeScript, React, Jetpack Compose]
+repoUrl: https://github.com/antonio-paulino/Instant-Messaging
+gallery:
+  - type: diagram
+    diagramId: instant-messaging
+    alt: "Instant Messaging architecture: the web client and Chimp, the API they share, PostgreSQL and Firestore"
+    caption: fig. 01 · web client, Chimp, the API and what each one stores
+---
+
+Instant Messaging lets users exchange messages in real time through channels. It has three parts: a REST API, a web client and Chimp, the Android client. Both clients use the same API.
+
+Developed at ISEL with [Bernardo Pereira](https://github.com/BernardoPe).
+
+## Features
+
+- Public channels, and private ones that people join by invitation.
+- Roles in each channel, which decide who manages it, who writes and who only reads.
+- Messages, invitations and channel changes that show up without refreshing.
+- On Android, notifications for new messages and invitations, and channels that can be read offline.
+
+## API
+
+Developed in Kotlin with Spring Boot, and Spring Data JPA over PostgreSQL. It is documented with an OpenAPI specification.
+
+HTTP, business logic, data access and domain are separate modules. The repositories have two implementations, one with JPA and one in memory for the tests.
+
+## Web client
+
+Single-page application developed in TypeScript with React and Material UI. Channels, messages and invitations load as you scroll, and the lists only render the items on screen.
+
+## Chimp, the Android client
+
+[Chimp](https://github.com/antonio-paulino/Chimp) is developed in Kotlin with Jetpack Compose, and Ktor for the requests to the API.
+
+A background task (WorkManager) receives the new messages, shows the notifications and saves channels and messages in Firestore. With no network, the app reads them from Firestore's local cache.
+
+## Real time
+
+The API sends updates with Server-Sent Events: each client keeps one connection open and receives through it whatever changes.
+
+Every event has an identifier. When a client reconnects, it sends the last one it received, and the API resends what it missed.
+
+## Deployment
+
+One Gradle task builds the application and starts it with Docker: the database, the API, and nginx serving the web client.
