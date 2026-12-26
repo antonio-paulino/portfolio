@@ -13,6 +13,8 @@ export function CommandField({ closeLabel, onClose, ...input }: CommandFieldProp
     <div className="flex items-center gap-3 border-b border-line px-4 md:px-5">
       <Search aria-hidden="true" sx={{ fontSize: 18, color: "var(--color-ink-secondary)" }} />
       <input
+        id="command-search"
+        name="command-search"
         {...input}
         className="h-14 min-w-0 flex-1 bg-transparent text-base text-ink-primary outline-none placeholder:text-ink-secondary"
       />
