@@ -25,7 +25,7 @@ export function MobileMenu({ label, children }: { label: string; children: React
       aria-label={label}
       role="dialog"
       onClick={closeOnLink}
-      className="overlay-rise fixed inset-x-4 top-auto bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto my-0 h-auto max-h-[calc(100dvh-7.5rem-env(safe-area-inset-bottom))] w-auto max-w-sm overflow-x-hidden overflow-y-auto overscroll-contain rounded-2xl border border-line bg-surface text-ink-primary md:hidden"
+      className="overlay-rise fixed inset-x-4 top-auto bottom-[calc(5.5rem+env(safe-area-inset-bottom))] mx-auto my-0 h-auto max-h-[calc(100dvh-7.5rem-env(safe-area-inset-bottom))] w-auto max-w-sm overflow-x-hidden overflow-y-auto overscroll-contain glass glass-thick rounded-3xl text-ink-primary md:hidden"
     >
       {children}
     </div>

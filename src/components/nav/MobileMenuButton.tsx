@@ -11,7 +11,7 @@ export const mobileMenuId = "mobile-menu";
  */
 export function MobileMenuButton({ label }: { label: string }) {
   return (
-    <button type="button" popoverTarget={mobileMenuId} className={cn(dockTab, "w-1/5 text-ink-secondary hover:text-ink-primary")}>
+    <button type="button" popoverTarget={mobileMenuId} className={cn(dockTab, "w-1/5 text-ink-primary/80 hover:text-ink-primary")}>
       <TuneOutlined aria-hidden="true" sx={{ fontSize: 22 }} />
       {label}
     </button>

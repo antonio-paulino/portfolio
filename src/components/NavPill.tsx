@@ -9,6 +9,7 @@ import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import type { SvgIconComponent } from "@mui/icons-material";
 import type { ReactNode } from "react";
 import { dockTab, floating } from "@/components/nav/floating";
+import { GlassLens } from "@/components/ui/GlassLens";
 import { useNavHighlight } from "@/components/nav/useNavHighlight";
 import { navigation, type NavHref } from "@/config/site";
 import { useDictionary } from "@/i18n/DictionaryProvider";
@@ -24,7 +25,7 @@ const icons: Record<NavHref, SvgIconComponent> = {
   "/blog": AutoStoriesOutlined,
 };
 
-const highlightStyle = "pointer-events-none absolute rounded-full border border-accent-interactive/40 bg-accent-primary/30";
+const highlightStyle = "glass-drop pointer-events-none absolute rounded-full";
 
 /**
  * `/blog` stays active on `/blog/[slug]` and `/projects` on `/projects/[slug]`; `/aboutx` matches
@@ -59,7 +60,8 @@ export function NavPill({ variant, trailing }: NavPillProps) {
   const links = [{ href: "/" as NavHref, label: nav.home }, ...navigation.map(({ href, key }) => ({ href: href as NavHref, label: nav[key] }))];
 
   return (
-    <nav aria-label={nav.label} className={cn(floating, "p-1", dock && "border-line-strong bg-surface/90")}>
+    <nav aria-label={nav.label} className={cn(floating, "p-1")}>
+      <GlassLens />
       {/* Positioned wrapper: the links' offsetLeft is measured against it. */}
       <div ref={listRef} className={cn("group/list relative", dock && "w-4/5")}>
         {/* Sliding highlight: hidden until measured on the client. */}
@@ -108,7 +110,7 @@ function PillLink({ ref, href, label, shape, current }: PillLinkProps) {
         shape === "tab" ? dockTab : "press relative flex h-9 items-center justify-center gap-2 rounded-full text-sm font-medium",
         iconOnly && "w-9",
         shape === "link" && "px-3",
-        active ? "text-ink-primary" : "text-ink-secondary hover:text-ink-primary",
+        active ? "text-ink-primary" : "text-ink-primary/80 hover:text-ink-primary",
       )}
     >
       {/* Static highlight for the server HTML / before hydration; the sliding one takes over. */}

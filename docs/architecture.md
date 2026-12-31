@@ -226,10 +226,10 @@ All colors are defined once, in [`src/app/globals.css`](../src/app/globals.css).
 | `--color-canvas` | `#0d0f13` | `#f7f8fa` | Page background |
 | `--color-surface` | `#171b22` | `#eaedf1` | Fills: frames, code blocks, pills |
 | `--color-line` | `#2b313b` | `#d5dae1` | 1px rules, dividers and frame borders |
-| `--color-line-strong` | `#3d4552` | `#b7bfca` | Borders over content: mobile dock, map controls, scrollbars |
+| `--color-line-strong` | `#3d4552` | `#b7bfca` | Borders over content: map controls, scrollbars |
 | `--color-ink-primary` | `#f1f3f6` | `#0d0f13` | Primary text |
 | `--color-ink-secondary` | `#a4adba` | `#4a5361` | Body copy, metadata |
-| `--color-accent-primary` | `#00529b` | `#00529b` | Non-text accents: selection, highlighted lines, active pill |
+| `--color-accent-primary` | `#00529b` | `#00529b` | Non-text accents: selection, highlighted lines |
 | `--color-accent-interactive` | `#438ff5` | `#1d66cc` | Links, hover, focus, diagram highlights |
 
 - **Utilities.** Each `--color-*` token generates its Tailwind utilities, such as `bg-canvas`, `border-line`, `divide-line`, `text-ink-secondary` and `text-accent-interactive`. Opacity modifiers like `bg-surface/80` work as usual. Rules and borders use `line`, never `surface`: `surface` on `canvas` is too close to see as a 1px line.
@@ -251,5 +251,6 @@ All colors are defined once, in [`src/app/globals.css`](../src/app/globals.css).
   - Code that needs real colours follows `useResolvedTheme()`: Mermaid is configured from the tokens and drawn again, and a map already on screen is rebuilt with the new palette. Shiki writes both `github-dark-default` and `github-light-default` on every token (`--shiki-dark`, `--shiki-light`), and `code.css` picks one.
   - OpenGraph cards, the icon and the manifest stay dark; the browser `theme-color` follows the system.
 - **Neutral greys.** Canvas, surface, lines and ink are near-neutral greys with a faint cool cast, so blue reads as an accent rather than as the background.
+- **Liquid glass.** What floats over the page (the name, the pill and the tools of the top bar, the dock, the phone's menu, back to top) is a `.glass` (`src/styles/glass.css`): the page behind it blurred, a tint of `--color-surface` and light on the rim. `ui/GlassLens`, inside it, bends the page at the edges with an SVG displacement filter of the element's exact size (`src/lib/glass-map.ts`), used in its `backdrop-filter`. Only Chromium can do that; other browsers keep the frosted glass. It is solid with `prefers-reduced-transparency` or `prefers-contrast`.
 - **Film grain (experimental).** `siteConfig.experiments.grain` (`src/config/site.ts`) sets `data-grain` on `<html>`. `globals.css` then draws a tiled SVG noise (a `data:` URL, allowed by `img-src`) as a fixed `background-image` on `<html>`, at about 9% opacity (dark noise at 8% on the light theme), baked into the SVG's alpha. The canvas colour also lives on `<html>` and `<body>` has none: the root background paints the whole window, so the gutter that `scrollbar-gutter: stable` reserves matches the page. Set the flag to `false` to remove it. The page's fades under the top bar and the mobile dock (`.page-fade`) are drawn with the same noise, so they leave no smooth strip.
 - **Using blue.** `accent-primary` is too dark for text on the canvas, so it is used only for fills and borders. `accent-interactive` marks interactive elements. Neither is used for large backgrounds.

@@ -7,6 +7,7 @@
 @import "../styles/snow.css";
 @import "../styles/new-year.css";
 @import "../styles/coss.css";
+@import "../styles/glass.css";
 @plugin "@tailwindcss/typography";
 
 /* ---------------------------------------------------------------------------
@@ -169,17 +170,17 @@
   }
 
   /*
-   * The page fading out under the top bar and the mobile dock: the canvas with the same
+   * The page fading a little under the top bar and the mobile dock (the glass needs something behind it): the canvas with the same
    * grain, so no smooth strip shows.
    */
   .page-fade {
     background-color: var(--color-canvas);
     background-image: var(--grain, none);
-    mask-image: linear-gradient(to bottom, black 60%, transparent);
+    mask-image: linear-gradient(to bottom, rgb(0 0 0 / 0.4) 20%, transparent);
   }
 
   .page-fade[data-from="bottom"] {
-    mask-image: linear-gradient(to top, black 25%, transparent);
+    mask-image: linear-gradient(to top, rgb(0 0 0 / 0.6) 15%, transparent);
   }
 
   /* The subtle radial glow at the top of every page, under the transparent nav and behind the content. */

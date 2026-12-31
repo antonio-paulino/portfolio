@@ -8,6 +8,7 @@ import { MobileMenuButton } from "@/components/nav/MobileMenuButton";
 import { NavPill } from "@/components/NavPill";
 import { ThemeChoice } from "@/components/theme/ThemeChoice";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { GlassLens } from "@/components/ui/GlassLens";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { format } from "@/i18n";
 import { LocaleLink as Link } from "@/i18n/LocaleLink";
@@ -15,7 +16,7 @@ import { getI18n } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 
 /**
- * From md up, three pieces float over the top of every page: the name, the navigation pill on
+ * From md up, three pieces of glass float over the top of every page: the name, the navigation pill on
  * the page's centre line, and the tools, in tiers so they never push the pill (md: search,
  * EN / PT, theme; xl adds the clock and the social icons, which are also in ⌘K and on /about).
  * On phones there is no top bar: the pill is docked at the bottom like an app's tab bar, and
@@ -34,16 +35,18 @@ export async function Navbar() {
   return (
     <>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-30 max-md:hidden">
-        {/* The page fades out under the pieces, so nothing reads through the gaps. */}
+        {/* The page fades under the pieces, lightly: the glass needs something behind it. */}
         <div aria-hidden="true" className="page-fade absolute inset-x-0 top-0 h-22" />
         {/* Equal side columns keep the pill centred; the edges line up with the frame's content. */}
         <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-6 pt-3 *:pointer-events-auto">
-          <Link href="/" className="w-fit rounded-sm text-lg font-semibold tracking-[-0.03em] whitespace-nowrap text-ink-primary">
+          <Link href="/" className={cn(floating, "-ms-4 h-11.5 w-fit px-4 text-lg font-semibold tracking-[-0.03em] whitespace-nowrap text-ink-primary")}>
+            <GlassLens />
             {profile.name}
           </Link>
           <NavPill variant="top" />
           <div className={cn(floating, "gap-0.5 justify-self-end p-1.5")}>
-            <LocalClock timeZone={profile.timeZone} label={clockLabel} className="px-1.5 text-[13px] text-ink-secondary max-xl:hidden" />
+            <GlassLens />
+            <LocalClock timeZone={profile.timeZone} label={clockLabel} className="px-1.5 text-[13px] text-ink-primary/80 max-xl:hidden" />
             <CommandButton />
             <LanguageSwitcher />
             <ThemeToggle />
@@ -52,7 +55,7 @@ export async function Navbar() {
         </div>
       </header>
 
-      {/* The page fades out under the dock too. */}
+      {/* And under the dock. */}
       <div
         aria-hidden="true"
         data-from="bottom"

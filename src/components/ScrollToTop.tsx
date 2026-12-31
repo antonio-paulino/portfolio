@@ -43,7 +43,7 @@ export function ScrollToTop() {
           exit={{ opacity: 0, y: 8 }}
           transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           whileTap={{ scale: 0.94 }}
-          className="fixed right-5 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 flex size-10 cursor-pointer items-center justify-center rounded-full border border-line-strong bg-surface text-ink-primary transition-colors hover:border-accent-interactive/40 md:bottom-6 md:size-9"
+          className="glass fixed right-5 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-30 flex size-10 cursor-pointer items-center justify-center rounded-full text-ink-primary md:bottom-6"
         >
           <KeyboardArrowUp aria-hidden="true" sx={{ fontSize: 20 }} />
         </motion.button>
