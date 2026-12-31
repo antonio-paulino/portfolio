@@ -11,7 +11,7 @@ export function ThemeChoice() {
   const { theme } = useDictionary();
   const preference = useThemePreference();
   return (
-    <div role="group" aria-label={theme.label} className="grid grid-cols-3 gap-1 rounded-full border border-line p-1">
+    <div role="group" aria-label={theme.label} className="flex w-full gap-0.5 rounded-full bg-ink-secondary/10 p-0.5">
       {themePreferences.map((item) => {
         const Icon = themeIcons[item];
         const selected = item === preference;
@@ -22,10 +22,10 @@ export function ThemeChoice() {
             aria-pressed={selected}
             onClick={() => setPreference(item)}
             className={cn(
-              "press flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border text-[13px] transition-colors",
+              "press flex h-9 min-w-0 flex-auto cursor-pointer items-center justify-center gap-1.5 rounded-full px-1 text-sm font-medium",
               selected
-                ? "border-accent-interactive/40 bg-accent-primary/30 text-ink-primary"
-                : "border-transparent text-ink-secondary hover:text-ink-primary",
+                ? "bg-ink-secondary/20 text-ink-primary"
+                : "text-ink-secondary hover:text-ink-primary",
             )}
           >
             <Icon aria-hidden="true" sx={{ fontSize: 16 }} />

@@ -246,7 +246,7 @@ role:
 | `links.github`, `links.linkedin` | — | Profile URLs for the top bar, `/about` and the ⌘K menu. |
 | `country` | — | ISO 3166 code (`PT`), used in the JSON-LD `Person`. |
 | `timeZone` | — | IANA time zone (`Europe/Lisbon`) for the clock in the top bar. |
-| `location`, `role` | per locale | Top bar, `/about` header, OpenGraph cards (role in the header, location in the footer of cards without tags), JSON-LD. |
+| `location`, `role` | per locale | The clock's label (location), `/about` header, OpenGraph cards (role in the header, location in the footer of cards without tags), JSON-LD. |
 | `title`, `description` | per locale | Default `<title>`, meta description and the web manifest. |
 | `home.title`, `home.subtitle` | per locale | The hero on `/`. |
 | `home.featured` | `project` — / `summary` per locale | The project shown large on the home page: its slug (an unknown one fails the build) and a line or two about it. |

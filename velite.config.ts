@@ -87,7 +87,7 @@ const posts = defineCollection({
       toc: s.toc({ maxDepth: 3 }),
       links: links(),
       body: s.mdx(),
-      // Plain HTML of the same body for the RSS feed (no MDX components, no highlighting).
+      // Plain HTML of the same body for the RSS feed and the search (no MDX components, no highlighting).
       html: s.markdown(),
     })
     .transform(({ path, ...data }) => ({
@@ -152,6 +152,8 @@ const projects = defineCollection({
       toc: s.toc({ maxDepth: 3 }),
       links: links(),
       body: s.mdx(),
+      // Plain HTML of the same body, for the search.
+      html: s.markdown(),
     })
     .transform(({ path, ...data }) => ({
       ...data,

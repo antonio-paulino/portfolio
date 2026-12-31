@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterCommands, type Command } from "@/lib/command-filter";
+import { filterCommands, groupCommands, popularTags, type Command } from "@/lib/command-filter";
 
 const commands: Command[] = [
   { id: "about", group: "pages", groupLabel: "Pages", label: "About", kind: "link", href: "/about" },
@@ -39,5 +39,33 @@ describe("filterCommands", () => {
     const copy = [...commands];
     filterCommands(commands, "");
     expect(commands).toEqual(copy);
+  });
+});
+
+describe("search in the text of the pages", () => {
+  const pages: Command[] = [
+    { id: "post", group: "blog", groupLabel: "Blog", label: "Execução distribuída", tags: ["gRPC", "Docker"], kind: "link", href: "/blog/post", sections: [{ text: "Um resumo." }, { id: "estado", title: "O estado no Redis", text: "Fica fora do servidor." }, { id: "limites", title: "Limites", text: "Cada contentor tem 512 MB de memória." }] },
+    { id: "docker", group: "projects", groupLabel: "Projetos", label: "Docker à mão", tags: ["Docker"], kind: "link", href: "/projects/docker" },
+  ];
+
+  it("finds a section by its heading or its text, and says which", () => {
+    expect(filterCommands(pages, "redis")[0].section?.id).toBe("estado");
+    const [hit] = filterCommands(pages, "memoria");
+    expect(hit.section?.id).toBe("limites");
+    expect(hit.excerpt).toContain("512 MB de memória");
+  });
+
+  it("puts a match in the name before one in the tags, and its group first", () => {
+    const hits = filterCommands(pages, "docker");
+    expect(hits.map(({ id }) => id)).toEqual(["docker", "post"]);
+    expect(groupCommands(hits).map(({ value }) => value)).toEqual(["projects", "blog"]);
+  });
+
+  it("has no section when the name already shows the match", () => {
+    expect(filterCommands(pages, "execucao")[0].section).toBeUndefined();
+  });
+
+  it("offers the most used tags", () => {
+    expect(popularTags(pages, 1)).toEqual(["Docker"]);
   });
 });

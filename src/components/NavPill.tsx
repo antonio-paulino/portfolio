@@ -8,13 +8,13 @@ import HomeOutlined from "@mui/icons-material/HomeOutlined";
 import PersonOutlined from "@mui/icons-material/PersonOutlined";
 import type { SvgIconComponent } from "@mui/icons-material";
 import type { ReactNode } from "react";
+import { dockTab, floating } from "@/components/nav/floating";
 import { useNavHighlight } from "@/components/nav/useNavHighlight";
 import { navigation, type NavHref } from "@/config/site";
 import { useDictionary } from "@/i18n/DictionaryProvider";
 import { splitLocale } from "@/i18n/locales";
 import { cn } from "@/lib/utils";
 
-type Variant = "top" | "bottom";
 type Active = { href: NavHref; exact: boolean } | null;
 
 const icons: Record<NavHref, SvgIconComponent> = {
@@ -38,9 +38,12 @@ export function activeRoute(pathname: string): Active {
   return item ? { href: item.href, exact: path === item.href } : null;
 }
 
-type PillProps = {
-  variant: Variant;
-  /** After the links, behind a thin rule: the mobile dock's "more" button. */
+const rule = <span aria-hidden="true" className="mx-1 h-5 w-px bg-ink-secondary/20" />;
+
+type NavPillProps = {
+  /** `top`: the desktop pill. `bottom`: the phone's dock, equal tabs with the name under the icon. */
+  variant: "top" | "bottom";
+  /** After the links: the dock's menu button, the fifth tab. */
   trailing?: ReactNode;
 };
 
@@ -48,56 +51,35 @@ type PillProps = {
  * Floating pill with a sliding active highlight. Reads the pathname, which every route
  * resolves while prerendering, so the active link is already in the static HTML.
  */
-export function NavPill(props: PillProps) {
-  const pathname = usePathname() ?? "";
-  return <NavPillLinks {...props} active={activeRoute(pathname)} />;
-}
-
-/** Pill markup — also used as the Suspense fallback (no active state). */
-export function NavPillLinks({ variant, active = null, trailing }: PillProps & { active?: Active }) {
-  const bottom = variant === "bottom";
+export function NavPill({ variant, trailing }: NavPillProps) {
+  const active = activeRoute(usePathname() ?? "");
+  const dock = variant === "bottom";
   const { listRef, highlightRef, registerLink } = useNavHighlight(active?.href ?? null);
   const { nav } = useDictionary();
-  const links = [
-    { href: "/" as NavHref, label: nav.home, iconOnly: true },
-    ...navigation.map((item) => ({ href: item.href, label: nav[item.key], iconOnly: bottom })),
-  ];
+  const links = [{ href: "/" as NavHref, label: nav.home }, ...navigation.map(({ href, key }) => ({ href: href as NavHref, label: nav[key] }))];
 
   return (
-    <nav
-      aria-label={nav.label}
-      className={cn(
-        "flex items-center rounded-full border px-1.5 py-1 backdrop-blur-md",
-        bottom
-          ? "border-line-strong bg-surface/90 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.8)]"
-          : "border-line bg-surface/80 shadow-[0_8px_24px_-12px_rgb(0_0_0/0.6)]",
-      )}
-    >
+    <nav aria-label={nav.label} className={cn(floating, "p-1", dock && "border-line-strong bg-surface/90")}>
       {/* Positioned wrapper: the links' offsetLeft is measured against it. */}
-      <div ref={listRef} className="group/list relative">
+      <div ref={listRef} className={cn("group/list relative", dock && "w-4/5")}>
         {/* Sliding highlight: hidden until measured on the client. */}
         <span ref={highlightRef} aria-hidden="true" className={cn(highlightStyle, "inset-y-0 left-0 hidden group-data-measured/list:block")} />
-        <ul className="flex items-center gap-1">
-        {links.map((link, index) => (
-          <li key={link.href} className="flex items-center gap-1">
-            <PillLink
-              ref={registerLink(link.href)}
-              href={link.href}
-              label={link.label}
-              iconOnly={link.iconOnly}
-              current={active?.href === link.href ? (active.exact ? "page" : "true") : undefined}
-            />
-            {index === 0 && <span aria-hidden="true" className="mx-1 h-5 w-px bg-ink-secondary/20" />}
-          </li>
-        ))}
+        <ul className={dock ? "grid grid-cols-4" : "flex items-center gap-0.5"}>
+          {links.map(({ href, label }, index) => (
+            <li key={href} className={cn(!dock && "flex items-center gap-0.5")}>
+              <PillLink
+                ref={registerLink(href)}
+                href={href}
+                label={label}
+                shape={dock ? "tab" : href === "/" ? "icon" : "link"}
+                current={active?.href === href ? (active.exact ? "page" : "true") : undefined}
+              />
+              {index === 0 && !dock && rule}
+            </li>
+          ))}
         </ul>
       </div>
-      {trailing && (
-        <>
-          <span aria-hidden="true" className="mx-1 h-5 w-px bg-ink-secondary/20" />
-          {trailing}
-        </>
-      )}
+      {trailing}
     </nav>
   );
 }
@@ -106,29 +88,32 @@ type PillLinkProps = {
   ref: (element: HTMLAnchorElement | null) => void;
   href: NavHref;
   label: string;
-  iconOnly: boolean;
+  shape: "tab" | "icon" | "link";
   /** `page` on the exact route, `true` on a section parent (e.g. Blog while reading a post). */
   current: "page" | "true" | undefined;
 };
 
-function PillLink({ ref, href, label, iconOnly, current }: PillLinkProps) {
+function PillLink({ ref, href, label, shape, current }: PillLinkProps) {
   const Icon = icons[href];
   const active = current !== undefined;
+  const iconOnly = shape === "icon";
   return (
     <Link
       ref={ref}
       href={href}
-      aria-label={label}
+      aria-label={iconOnly ? label : undefined}
+      title={iconOnly ? label : undefined}
       aria-current={current}
       className={cn(
-        "press relative flex h-9 items-center justify-center gap-1.5 rounded-full text-[13px] transition-colors md:h-8",
-        iconOnly ? "w-11 md:w-8" : "px-3",
+        shape === "tab" ? dockTab : "press relative flex h-9 items-center justify-center gap-2 rounded-full text-sm font-medium",
+        iconOnly && "w-9",
+        shape === "link" && "px-3",
         active ? "text-ink-primary" : "text-ink-secondary hover:text-ink-primary",
       )}
     >
       {/* Static highlight for the server HTML / before hydration; the sliding one takes over. */}
       {active && <span aria-hidden="true" className={cn(highlightStyle, "inset-0 group-data-measured/list:hidden")} />}
-      <Icon aria-hidden="true" sx={{ fontSize: 17, position: "relative" }} />
+      <Icon aria-hidden="true" className={cn("relative", active && "text-accent-interactive")} sx={{ fontSize: shape === "tab" ? 22 : 17 }} />
       {!iconOnly && <span className="relative">{label}</span>}
     </Link>
   );

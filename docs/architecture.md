@@ -97,7 +97,7 @@ The map is the site's only third-party runtime dependency: [MapLibre GL](https:/
 
 ## Navigation highlight
 
-The floating nav pill (`src/components/NavPill.tsx`) shows a highlight behind the active section. The highlight slides between links when the route changes.
+The floating nav pill (`src/components/NavPill.tsx`) sits at the top on desktop, between the name and the tools, and is docked at the bottom on phones as five equal tabs. It shows a highlight behind the active section. The highlight slides between links when the route changes.
 
 ### Why not a shared `layoutId`
 
@@ -209,6 +209,14 @@ The switcher (`nav/LanguageSwitcher.tsx`) swaps the prefix of the current path (
 - OpenGraph cards are prerendered per language. Their `alt` is a static export, so it cannot follow the route and stays in English.
 - The web manifest is the one file with no language; it uses the default one.
 
+## Search
+
+`lib/commands.ts` builds the ⌘K list on the server and `/[lang]/commands.json` serves it, prerendered per language. Besides names, taglines and tags, each entry carries the text of its page cut by section (`lib/search-sections.ts`): posts and projects at their h2 and h3, from the plain `html` field without code blocks, About and Travel from the profile and the places. The browser fetches the file once, on hover or focus of a search button or when the search opens.
+
+- **Matching** (`lib/search-match.ts`, `lib/command-filter.ts`): case and accents are ignored, every word of the query has to be found, and one or two letters only count at the start of a word. The order is name, tagline, tags, then text; groups follow their best result. A match in the text shows its section and the words around it.
+- **Opening a section** (`lib/scroll-to-section.ts`): Next looks for the `#hash` as soon as it navigates, when the text may still be streaming in, so the search waits for the section and then scrolls to it.
+- **Two windows, one list**: `CommandPalette` opens one or the other by width. On phones, `command/mobile/MobileSearch`, a native `<dialog>` near the top of the screen, which ships with the page so the keyboard opens with it. From `md` up, `command/CommandMenu`, built with [coss ui](https://coss.com/ui) components (`components/coss`, on Base UI) and downloaded on hover, focus or the first opening, so it stays out of every page's first load. The coss colour names and radii are scoped to the `.coss` class (`styles/coss.css`), so they never reach the rest of the site; the colours there are the top bar's, mapped to the site's tokens. Both windows use them, and share their rows (`command/RowContent`) and empty state.
+
 ## Color tokens
 
 All colors are defined once, in [`src/app/globals.css`](../src/app/globals.css). The dark theme is the `@theme static` block; the light theme overrides the same variables:
@@ -243,5 +251,5 @@ All colors are defined once, in [`src/app/globals.css`](../src/app/globals.css).
   - Code that needs real colours follows `useResolvedTheme()`: Mermaid is configured from the tokens and drawn again, and a map already on screen is rebuilt with the new palette. Shiki writes both `github-dark-default` and `github-light-default` on every token (`--shiki-dark`, `--shiki-light`), and `code.css` picks one.
   - OpenGraph cards, the icon and the manifest stay dark; the browser `theme-color` follows the system.
 - **Neutral greys.** Canvas, surface, lines and ink are near-neutral greys with a faint cool cast, so blue reads as an accent rather than as the background.
-- **Film grain (experimental).** `siteConfig.experiments.grain` (`src/config/site.ts`) sets `data-grain` on `<html>`. `globals.css` then draws a tiled SVG noise (a `data:` URL, allowed by `img-src`) as a fixed `background-image` on `<html>`, at about 9% opacity (dark noise at 8% on the light theme), baked into the SVG's alpha. The canvas colour also lives on `<html>` and `<body>` has none: the root background paints the whole window, so the gutter that `scrollbar-gutter: stable` reserves matches the page. Set the flag to `false` to remove it.
+- **Film grain (experimental).** `siteConfig.experiments.grain` (`src/config/site.ts`) sets `data-grain` on `<html>`. `globals.css` then draws a tiled SVG noise (a `data:` URL, allowed by `img-src`) as a fixed `background-image` on `<html>`, at about 9% opacity (dark noise at 8% on the light theme), baked into the SVG's alpha. The canvas colour also lives on `<html>` and `<body>` has none: the root background paints the whole window, so the gutter that `scrollbar-gutter: stable` reserves matches the page. Set the flag to `false` to remove it. The page's fades under the top bar and the mobile dock (`.page-fade`) are drawn with the same noise, so they leave no smooth strip.
 - **Using blue.** `accent-primary` is too dark for text on the canvas, so it is used only for fills and borders. `accent-interactive` marks interactive elements. Neither is used for large backgrounds.

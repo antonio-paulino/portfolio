@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import { CommandButton } from "@/components/nav/CommandButton";
+import { floating } from "@/components/nav/floating";
 import { LanguageSwitcher } from "@/components/nav/LanguageSwitcher";
 import { LocalClock } from "@/components/nav/LocalClock";
 import { MobileMenu, MobileSearchButton } from "@/components/nav/MobileMenu";
@@ -8,15 +10,16 @@ import { ThemeChoice } from "@/components/theme/ThemeChoice";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { format } from "@/i18n";
+import { LocaleLink as Link } from "@/i18n/LocaleLink";
 import { getI18n } from "@/i18n/server";
-import { monoLabel } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 /**
- * Desktop (md+): fixed top bar, floating pill centred, in tiers so it never overflows:
- * md: pill · EN/PT, theme, ⌘K; lg adds the location and the clock; xl the social icons
- * (below xl they are in ⌘K and on /about).
- * Mobile: no top bar at all; only the pill, docked at the bottom, whose last button opens the
- * "more" panel: language, theme, search (the ⌘K palette) and the social links.
+ * From md up, three pieces float over the top of every page: the name, the navigation pill on
+ * the page's centre line, and the tools, in tiers so they never push the pill (md: search,
+ * EN / PT, theme; xl adds the clock and the social icons, which are also in ⌘K and on /about).
+ * On phones there is no top bar: the pill is docked at the bottom like an app's tab bar, and
+ * its last tab opens the menu: search (the ⌘K palette), language, theme and the social links.
  *
  * Rendered by the root layout, outside template.tsx's transformed wrapper. The pill's
  * highlight is positioned relative to the pill itself (see useNavHighlight), so page
@@ -24,62 +27,62 @@ import { monoLabel } from "@/components/ui/label";
  * Every route has generateStaticParams, so `usePathname` resolves while prerendering and the
  * pill and language links need no Suspense (no fallback HTML, no streamed swap).
  */
-const label = monoLabel;
-/** Bigger touch targets for EN · PT inside the panel. */
-const languageSize = "text-sm [&_a]:inline-block [&_a]:px-2 [&_a]:py-1.5 [&_span[aria-current]]:inline-block [&_span[aria-current]]:px-2";
-
 export async function Navbar() {
   const { dict, profile } = await getI18n();
   // `{time}` stays a placeholder: the clock fills it in on the client.
   const clockLabel = format(dict.topBar.localTime, { location: profile.location });
-  const more = <MobileMenuButton label={dict.topBar.more} />;
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-30 hidden md:block">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-linear-to-b from-(--page-tone) to-transparent"
-        />
-        {/* Equal side columns keep the pill on the page's centre line; each tier fits its width. */}
-        <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-6 py-3">
-          <p className="hidden truncate font-mono text-xs text-ink-secondary lg:block">{profile.location}</p>
-          <div className="col-start-2">
-            <NavPill variant="top" />
-          </div>
-          <div className="col-start-3 flex items-center justify-self-end gap-3">
-            <LanguageSwitcher />
-            <LocalClock
-              timeZone={profile.timeZone}
-              label={clockLabel}
-              className="hidden font-mono text-xs text-ink-secondary lg:inline"
-            />
-            <ThemeToggle />
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-30 max-md:hidden">
+        {/* The page fades out under the pieces, so nothing reads through the gaps. */}
+        <div aria-hidden="true" className="page-fade absolute inset-x-0 top-0 h-22" />
+        {/* Equal side columns keep the pill centred; the edges line up with the frame's content. */}
+        <div className="relative mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4 px-6 pt-3 *:pointer-events-auto">
+          <Link href="/" className="w-fit rounded-sm text-lg font-semibold tracking-[-0.03em] whitespace-nowrap text-ink-primary">
+            {profile.name}
+          </Link>
+          <NavPill variant="top" />
+          <div className={cn(floating, "gap-0.5 justify-self-end p-1.5")}>
+            <LocalClock timeZone={profile.timeZone} label={clockLabel} className="px-1.5 text-[13px] text-ink-secondary max-xl:hidden" />
             <CommandButton />
-            <div className="hidden xl:block">
-              <SocialLinks />
-            </div>
+            <LanguageSwitcher />
+            <ThemeToggle />
+            <SocialLinks className="gap-0 max-xl:hidden" />
           </div>
         </div>
       </header>
 
-      <div className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 pb-[env(safe-area-inset-bottom)] md:hidden">
-          <NavPill variant="bottom" trailing={more} />
+      {/* The page fades out under the dock too. */}
+      <div
+        aria-hidden="true"
+        data-from="bottom"
+        className="page-fade pointer-events-none fixed inset-x-0 bottom-0 z-30 h-[calc(7rem+env(safe-area-inset-bottom))] md:hidden"
+      />
+      <div className="fixed inset-x-4 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm md:hidden">
+        <NavPill variant="bottom" trailing={<MobileMenuButton label={dict.topBar.menu} />} />
       </div>
 
       <MobileMenu label={dict.topBar.more}>
         <div className="divide-y divide-line">
           <MobileSearchButton />
-          <div className="flex items-center justify-between gap-4 px-4 py-3">
-            <p className={label}>{dict.language.label}</p>
-            <LanguageSwitcher className={languageSize} />
-          </div>
-          <div className="flex flex-col gap-3 px-4 py-4">
-            <p className={label}>{dict.theme.label}</p>
+          <MenuRow label={dict.language.label}>
+            <LanguageSwitcher size="lg" />
+          </MenuRow>
+          <MenuRow label={dict.theme.label}>
             <ThemeChoice />
-          </div>
-          <SocialLinks className="justify-center px-4 py-3" />
+          </MenuRow>
+          <SocialLinks className="justify-around p-2 [&_a]:size-11" />
         </div>
       </MobileMenu>
     </>
+  );
+}
+
+function MenuRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
+      <p className="text-sm font-medium">{label}</p>
+      {children}
+    </div>
   );
 }

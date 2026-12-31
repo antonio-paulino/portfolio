@@ -20,3 +20,6 @@ export function loadCommands(locale: Locale): Promise<Command[]> {
   }
   return request;
 }
+
+/** Starts fetching the list on hover, focus or the first touch of a search button, so it is usually there by the click. */
+export const preloadCommands = (locale: Locale) => void loadCommands(locale).catch(() => {});

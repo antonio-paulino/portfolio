@@ -6,6 +6,7 @@
 @import "../styles/motion.css";
 @import "../styles/snow.css";
 @import "../styles/new-year.css";
+@import "../styles/coss.css";
 @plugin "@tailwindcss/typography";
 
 /* ---------------------------------------------------------------------------
@@ -122,7 +123,7 @@
    * The body stays transparent (a body background would cover the grain below).
    */
   html {
-    /* The page's flat tone: the canvas, or with the grain its average (below). The top-bar fade starts from it. */
+    /* The page's flat tone: the canvas, or with the grain its average (below). */
     --page-tone: var(--color-canvas);
     background-color: var(--page-tone);
   }
@@ -165,6 +166,20 @@
       --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .08 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       --page-tone: color-mix(in srgb, var(--color-canvas), black 4%);
     }
+  }
+
+  /*
+   * The page fading out under the top bar and the mobile dock: the canvas with the same
+   * grain, so no smooth strip shows.
+   */
+  .page-fade {
+    background-color: var(--color-canvas);
+    background-image: var(--grain, none);
+    mask-image: linear-gradient(to bottom, black 60%, transparent);
+  }
+
+  .page-fade[data-from="bottom"] {
+    mask-image: linear-gradient(to top, black 25%, transparent);
   }
 
   /* The subtle radial glow at the top of every page, under the transparent nav and behind the content. */

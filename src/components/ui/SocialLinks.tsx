@@ -1,6 +1,7 @@
 import GitHub from "@mui/icons-material/GitHub";
 import LinkedIn from "@mui/icons-material/LinkedIn";
 import MailOutlined from "@mui/icons-material/MailOutlined";
+import { toolButton } from "@/components/nav/floating";
 import { getI18n } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +24,7 @@ export async function SocialLinks({ className }: { className?: string }) {
             aria-label={label}
             title={label}
             {...(href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}
-            className="press flex h-8 w-8 items-center justify-center rounded-full text-ink-secondary transition-colors hover:text-accent-interactive"
+            className={toolButton}
           >
             <Icon aria-hidden="true" sx={{ fontSize: 17 }} />
           </a>

@@ -1,0 +1,66 @@
+/*
+ * The search is built with coss ui components (`components/coss`; the phone window borrows their look). Their colour names
+ * and radii only exist inside `.coss` (the search's windows and the key in its top-bar button),
+ * and the colours are the top bar's, from the site's own tokens, so both themes follow.
+ * `reference` gives Tailwind the names without emitting anything: its values are never used.
+ */
+@theme reference {
+  --color-background: #11151d;
+  --color-foreground: #f1f4f8;
+  --color-popover: #151b26;
+  --color-popover-foreground: #f1f4f8;
+  --color-primary: #1d66cc;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #9dbcf012;
+  --color-secondary-foreground: #f1f4f8;
+  --color-muted: #9dbcf00f;
+  --color-muted-foreground: #a3adbc;
+  --color-accent: #9dbcf014;
+  --color-accent-foreground: #f1f4f8;
+  --color-destructive: #fb2c36;
+  --color-destructive-foreground: #ff6467;
+  --color-border: #a9c4f01c;
+  --color-input: #a9c4f024;
+  --color-ring: #438ff5;
+}
+
+/* `dark:` / `not-dark:` in those components follow `data-theme`, not the system. */
+@custom-variant dark (&:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *));
+
+.coss {
+  /* The bar's `bg-surface/80` over the page, as a solid colour. */
+  --color-popover: color-mix(in srgb, var(--color-surface) 80%, var(--color-canvas));
+  --color-background: var(--color-popover);
+  --color-foreground: var(--color-ink-primary);
+  --color-popover-foreground: var(--color-ink-primary);
+  --color-primary: var(--color-accent-interactive);
+  --color-primary-foreground: #ffffff;
+  /* The quiet fill of the bar's buttons and of EN / PT. */
+  --color-secondary: --alpha(var(--color-ink-secondary) / 10%);
+  --color-secondary-foreground: var(--color-ink-primary);
+  --color-muted: --alpha(var(--color-ink-secondary) / 10%);
+  --color-muted-foreground: var(--color-ink-secondary);
+  --color-accent: --alpha(var(--color-ink-secondary) / 10%);
+  --color-accent-foreground: var(--color-ink-primary);
+  --color-border: var(--color-line);
+  --color-input: var(--color-line);
+  --color-ring: var(--color-accent-interactive);
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.625rem;
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.125rem;
+  --text-row: 1rem;
+  --text-row--line-height: 1.6;
+}
+
+@layer base {
+  /* coss components write `border` without a colour. */
+  .coss,
+  .coss *,
+  .coss *::before,
+  .coss *::after {
+    border-color: var(--color-border);
+  }
+}

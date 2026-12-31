@@ -24,7 +24,7 @@ The production URL is set through `NEXT_PUBLIC_SITE_URL` (see [Getting Started](
 - **No hardcoded copy**: your details and page text live in `content/profile.yaml` (validated, with English and Portuguese versions), and interface strings in typed `en`/`pt` dictionaries.
 - **English and Portuguese**: every page exists under `/en` and `/pt`, all prerendered.
   - A bare URL such as `/` or `/blog/<slug>` redirects to the visitor's language: a language picked earlier, else the browser's, else English.
-  - An `EN · PT` switch (top bar on desktop, the mobile menu) and the ⌘K menu open the same page in the other language.
+  - An EN / PT switch (top bar on desktop, the mobile menu) and the ⌘K menu open the same page in the other language.
   - Each page declares its translations with `hreflang`, and the sitemap lists both.
   - Page addresses are translated too (`/en/about` ↔ `/pt/sobre`, `/en/projects` ↔ `/pt/projetos`), from one map in `src/i18n/locales.ts`.
   - Posts and projects are translated file by file (`content/blog/pt/<slug>.mdx`); one without a translation is shown in English, and says so.
@@ -33,7 +33,7 @@ The production URL is set through `NEXT_PUBLIC_SITE_URL` (see [Getting Started](
   - Project and post galleries are a discriminated union, either an inline SVG diagram or an image (cropped or shown whole).
   - Images in bodies and galleries are measured at build time (size and a blurred placeholder) and served with `next/image`, so they never shift the layout.
 - **Mermaid diagrams**: written as ` ```mermaid ` fences and rendered on the client with a custom theme that uses the site palette.
-- **Mobile menu**: the last button of the bottom dock opens a small panel (native `popover`) with the language, the theme, search (the ⌘K menu) and the social links.
+- **Mobile dock**: on phones the navigation pill sits at the bottom, like an app's tab bar: an icon and a name per page. Its last tab, Menu, opens a small panel (native `popover`) with search (the ⌘K menu), the language, the theme and the social links.
 - **Themes**: System, Light or Dark, from a button in the top bar, the mobile menu or ⌘K. The choice is remembered and applied before the first paint; code, Mermaid diagrams and the map follow it.
 - **Lightbox**: images, gallery frames and diagrams open in a viewer built on the native `<dialog>` element.
   - It closes on `Esc` or a backdrop click.
@@ -42,7 +42,7 @@ The production URL is set through `NEXT_PUBLIC_SITE_URL` (see [Getting Started](
   - An interactive map of the places I've travelled to: [MapLibre GL](https://maplibre.org/) with [OpenFreeMap](https://openfreemap.org/) vector tiles (OpenStreetMap data) in a dark style built from the site palette, with names in the page's language.
   - Before it loads, the places are drawn at their real coordinates in plain SVG. Nothing is fetched until the visitor presses "Show map" or picks a place name, which flies the map there. Zooming needs Ctrl/⌘ + scroll (two fingers on touch), so the page still scrolls normally.
   - Every place by country, with the years I went, then a log of the trips by year: months, places, countries and an optional note.
-- **Command palette**: `⌘K` / `Ctrl+K` opens a keyboard-driven menu of pages, projects, posts and contact actions.
+- **Search**: `⌘K` / `Ctrl+K` opens a keyboard-driven search of pages, projects, posts and contact actions. It also looks inside the text of the posts, the projects, About and Travel, shows the words around the match and opens the page at that section.
   - It is a native `<dialog>` with an ARIA combobox and listbox.
 - **Reading pages**: posts and case studies get a reading-progress bar and copy buttons on code blocks.
   - Both get a sticky "On this page" index on wide screens and previous/next links.
@@ -64,7 +64,7 @@ The production URL is set through `NEXT_PUBLIC_SITE_URL` (see [Getting Started](
 - **Vulnerability reporting**: `/.well-known/security.txt` (RFC 9116), generated from the profile.
 - **Contact form** on `/about`: a Server Action validates the message, filters bots (Cloudflare Turnstile, loaded only when the form comes into view, plus a hidden honeypot field, a minimum fill time and 5 messages per IP per hour) and sends it through Resend's HTTP API as a small HTML card (everything typed is escaped) with a plain-text version, with the visitor as reply-to. It works without JavaScript.
 - **Dependencies**: `npm audit` runs in CI and fails on high or critical issues. Dependabot opens weekly npm and monthly GitHub Actions update PRs.
-- **Tests**: Vitest unit tests for the pure logic (inline-markdown parser, command filter, Mermaid rehype plugin, post helpers, feed helpers, profile localization, dictionary parity, date formatting, language negotiation, localized and translated URLs and the travel helpers), and a dependency-free smoke test that serves the production build and checks every route in both languages, status code, security header and language redirect.
+- **Tests**: Vitest unit tests for the pure logic (inline-markdown parser, command filter, search matching, Mermaid rehype plugin, post helpers, feed helpers, profile localization, dictionary parity, date formatting, language negotiation, localized and translated URLs and the travel helpers), and a dependency-free smoke test that serves the production build and checks every route in both languages, status code, security header and language redirect.
 - **Content checks**: the content build fails on an internal link (`/blog/<slug>`, `/projects/<slug>`, a page or a file in `public/`) or a project `blogSlug` that points nowhere.
 - **CI**: GitHub Actions runs a dependency audit, lint, type-check, unit tests, build, a first-load JavaScript budget (320 KB gzipped per page) and the smoke test on Node 22, and fails if any `.ts`/`.tsx` file in `src/` exceeds 200 lines. Actions are pinned by commit SHA. It runs on every push to `main` and on every pull request.
 
@@ -92,7 +92,7 @@ The production URL is set through `NEXT_PUBLIC_SITE_URL` (see [Getting Started](
 │   │   ├── map/           # the plotted places, the on-demand MapLibre map, ShowOnMap buttons
 │   │   ├── travel/        # map points, country cells and trip log
 │   │   ├── article/       # reading-page header, body, progress bar, pager
-│   │   ├── command/       # command palette results
+│   │   ├── command/       # the search: desktop window, mobile/ for phones
 │   │   ├── diagrams/      # inline SVG diagrams and the project sketches
 │   │   ├── home/          # home page: hero, featured project, project grid, latest posts
 │   │   ├── gallery/       # project gallery carousel, controls and slides
