@@ -75,7 +75,7 @@ export function RowContent({ command, words }: RowContentProps) {
       </span>
       <KeyboardReturn
         aria-hidden="true"
-        className="shrink-0 text-ink-secondary opacity-0 group-data-highlighted/row:opacity-100 pointer-coarse:hidden"
+        className="shrink-0 text-ink-secondary opacity-0 group-data-highlighted/row:opacity-100 pointer-coarse:hidden!"
         sx={{ fontSize: 16 }}
       />
     </>

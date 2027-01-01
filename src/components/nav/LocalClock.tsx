@@ -42,8 +42,10 @@ export function LocalClock({ timeZone, label, className }: LocalClockProps) {
   return (
     <time className={className} suppressHydrationWarning>
       {time && <span className="sr-only">{format(label, { time })}</span>}
-      <span aria-hidden="true" className="tabular-nums">
-        {digits ?? "--:--:--"}
+      {/* The zeros, never seen, hold the room of any time, so the bar is the same size before the first one. */}
+      <span aria-hidden="true" className="grid tabular-nums *:col-start-1 *:row-start-1">
+        <span className="invisible">00:00:00</span>
+        {digits && <span className="transition-opacity duration-300 starting:opacity-0 motion-reduce:transition-none">{digits}</span>}
       </span>
     </time>
   );
